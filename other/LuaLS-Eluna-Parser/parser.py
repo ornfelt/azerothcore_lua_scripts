@@ -301,7 +301,7 @@ def main():
     output_directory = sys.argv[2]
     
     # Debug (Optional) - Default to false if not provided
-    if(sys.argv[3]):
+    if len(sys.argv) > 3:
         global debug
         debug = True if sys.argv[3].lower() == 'true' else False
     
