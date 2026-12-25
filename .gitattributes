@@ -1,0 +1,4 @@
+# The repo holds LF only. Upstream files with CRLF are cloned with CRLF on Linux: git add turns
+# them into LF, and the patches in patches/ fit either way.
+* text=auto
+*.patch -text

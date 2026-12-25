@@ -1,5 +1,15 @@
 const config = require('./config.js')
 
+function escapeXml(value) {
+    return value.replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&apos;'
+    })[character]);
+}
+
 function Soap(command){
     var http = require('http')
     return new Promise((resolve, reject)=>{
@@ -42,7 +52,7 @@ function Soap(command){
 	    ' xmlns:ns1="urn:AC">' +
 	    '<SOAP-ENV:Body>' +
 	    '<ns1:executeCommand>' +
-		'<command>'+command+'</command>' +
+		'<command>'+escapeXml(command)+'</command>' +
 	    '</ns1:executeCommand>' +
 	    '</SOAP-ENV:Body>' +
 	    '</SOAP-ENV:Envelope>'

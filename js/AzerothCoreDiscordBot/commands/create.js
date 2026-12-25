@@ -27,7 +27,7 @@ module.exports = {
                 console.log(result)
                 if(result.faultString) return message.reply("Username already exists.") 
               
-                else connection.query(`UPDATE account set reg_mail = '${message.author.id}' WHERE username = '${username}'`)
+                else connection.query('UPDATE account set reg_mail = ? WHERE username = ?', [message.author.id, username])
 
 
                     const embed = new Discord.MessageEmbed()

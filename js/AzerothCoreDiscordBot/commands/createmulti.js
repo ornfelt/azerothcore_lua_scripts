@@ -45,7 +45,7 @@ module.exports = {
               
                 else{
                   embed.addField(counter + ". Username | Password ", username + counter + " | " + password, false)
-                  connection.query(`UPDATE account set reg_mail = '${message.author.id}' WHERE username = '${username}${counter}'`, (error, results, fields) => {
+                  connection.query('UPDATE account set reg_mail = ? WHERE username = ?', [message.author.id, `${username}${counter}`], (error, results, fields) => {
 
                   
                   })
