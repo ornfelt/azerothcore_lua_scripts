@@ -1,11 +1,14 @@
 diff --git a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua
-index 17944f97adb1605b6cae90935637b3dedfa4239e..891ff8f2b69e0276746bdb7591d36668766447b7 100644
+index 17944f97adb1605b6cae90935637b3dedfa4239e..bd6fa5a6c1047fe4a33e03a3ae5e3422ed63ec6c 100644
 --- a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
 +++ b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
-@@ -16,7 +16,18 @@ end
+@@ -16,7 +16,21 @@ end
  -- Cache table for storing gold amounts reduce database queries hopefully
  local goldCache = {}
  
++-- The core's MAX_MONEY_AMOUNT in copper, a player's money has to stay below it
++local MAX_MONEY_AMOUNT = 2147483646
++
 +-- The amount comes from the client, so it can be anything
 +local function isValidAmount(player, amount)
 +    if type(amount) == "number" and amount > 0 and amount == math.floor(amount) then
@@ -21,7 +24,7 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..891ff8f2b69e0276746bdb7591d36668
      local accountId = player:GetAccountId()
      local playerGold = player:GetCoinage() / 10000 -- Convert copper to gold will just do gold
  
-@@ -26,7 +37,7 @@ function BankSystemHandler.DepositGold(player, amount)
+@@ -26,7 +40,7 @@ function BankSystemHandler.DepositGold(player, amount)
      if playerGold >= amount then
          print("Debug: Depositing gold.")
          local query = string.format(
@@ -30,7 +33,7 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..891ff8f2b69e0276746bdb7591d36668
              accountId, amount, amount)
          AuthDBExecute(query)
          player:ModifyMoney(-amount * 10000)
-@@ -43,11 +54,13 @@ function BankSystemHandler.DepositGold(player, amount)
+@@ -43,11 +57,13 @@ function BankSystemHandler.DepositGold(player, amount)
  end
  
  function BankSystemHandler.WithdrawGold(player, amount)
@@ -45,16 +48,23 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..891ff8f2b69e0276746bdb7591d36668
          local result = AuthDBQuery(query)
          if result then
              goldAmount = result:GetInt32(0)
-@@ -60,7 +73,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
+@@ -59,8 +75,14 @@ function BankSystemHandler.WithdrawGold(player, amount)
+     end
  
      if goldAmount >= amount then
++        -- The core gives nothing at all when it would be too much
++        if player:GetCoinage() + amount * 10000 >= MAX_MONEY_AMOUNT then
++            player:SendBroadcastMessage("You cannot carry that much gold.")
++            return
++        end
++
          local updateQuery = string.format(
 -            "UPDATE auth.account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
 +            "UPDATE account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
          AuthDBExecute(updateQuery)
          player:ModifyMoney(amount * 10000)
          player:SendBroadcastMessage("You have withdrawn " .. amount .. " gold from your bank account.")
-@@ -79,7 +92,7 @@ function BankSystemHandler.SendGoldAmount(player)
+@@ -79,7 +101,7 @@ function BankSystemHandler.SendGoldAmount(player)
      local goldAmount = goldCache[accountId]
  
      if goldAmount == nil then

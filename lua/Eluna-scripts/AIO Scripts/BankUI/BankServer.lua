@@ -16,6 +16,9 @@ end
 -- Cache table for storing gold amounts reduce database queries hopefully
 local goldCache = {}
 
+-- The core's MAX_MONEY_AMOUNT in copper, a player's money has to stay below it
+local MAX_MONEY_AMOUNT = 2147483646
+
 -- The amount comes from the client, so it can be anything
 local function isValidAmount(player, amount)
     if type(amount) == "number" and amount > 0 and amount == math.floor(amount) then
@@ -72,6 +75,12 @@ function BankSystemHandler.WithdrawGold(player, amount)
     end
 
     if goldAmount >= amount then
+        -- The core gives nothing at all when it would be too much
+        if player:GetCoinage() + amount * 10000 >= MAX_MONEY_AMOUNT then
+            player:SendBroadcastMessage("You cannot carry that much gold.")
+            return
+        end
+
         local updateQuery = string.format(
             "UPDATE account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
         AuthDBExecute(updateQuery)

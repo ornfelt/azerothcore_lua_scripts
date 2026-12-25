@@ -11,7 +11,7 @@ index ecfcdf21f331babc3a608d9ae6af08427430c8b7..0cd42c1fb13f406644ab29c256b0defa
 +WorldDBQuery("DELETE FROM `creature_template_model` WHERE `CreatureID`=190025;")
 +WorldDBQuery("INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES (190025, 0, 31706, 1, 1, 12340);")
 diff --git a/lua/RandomScriptsforAzerothCore/Money_Conversion.lua b/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
-index 995c1bd72f06b74035dd3ca323a0b245c6446da2..26a8b0558dd76c4bf8365b1c15a310f02569a1c2 100644
+index 995c1bd72f06b74035dd3ca323a0b245c6446da2..20e4b4f236e14bb01c8de425196c983f7424b77c 100644
 --- a/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
 +++ b/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
 @@ -54,11 +54,16 @@ local maxgold = 200000;
@@ -66,10 +66,12 @@ index 995c1bd72f06b74035dd3ca323a0b245c6446da2..26a8b0558dd76c4bf8365b1c15a310f0
      QuantidadePlatinum2 = QuantidadePlatinum3
  
  if(intid == 1) then
-@@ -177,6 +182,7 @@ if(intid == 6) then
+@@ -176,7 +181,8 @@ if(intid == 5) then
+ if(intid == 6) then
      player:GossipSetText(string.format("|c1B6B4000 --------------------------------------------\n                   Character information:\n --------------------------------------------\n Name:|cffffffff "..player:GetName().."|c1B6B4000                 Class:"..Class[player:GetClass()].."|c1B6B4000\n\n           |cff1B6B40•      |TInterface\\icons\\inv_ingot_03:18:18:0:-3|t|cFF387AACGold Bars:|cff1B6B40 "..QuantidadePlatinum.. "|c1B6B4000 \n           |cff1B6B40•      |TInterface\\icons\\inv_misc_coin_17:18:18:0:-3|t|cFF387AACGold Coins:|cff1B6B40 "..QuantidadePlatinum2.."|c1B6B4000  \n\nMenu dedicated for the players that care about the future and store their |cff1B6B40golds |c1B6B4000into |cff1B6B40bars|c1B6B4000, as a security method.\n\n|cff1B6B40Note|c1B6B4000: This menu displays the |cff1B6B40richest |c1B6B4000players, don't you see your name on the |cff1B6B40list|c1B6B4000? Simple, start to save |cff1B6B40money|c1B6B4000!"))
  
-     local score = CharDBQuery("SELECT name,platinum_amount,platinum_pieces,race,class FROM Platinum_Bars ORDER BY platinum_amount and platinum_pieces DESC LIMIT 10")
+-    local score = CharDBQuery("SELECT name,platinum_amount,platinum_pieces,race,class FROM Platinum_Bars ORDER BY platinum_amount and platinum_pieces DESC LIMIT 10")
++    local score = CharDBQuery("SELECT name,platinum_amount,platinum_pieces,race,class FROM Platinum_Bars ORDER BY platinum_amount DESC, platinum_pieces DESC LIMIT 10")
 +        if score then
          repeat
  		local playername = score:GetString(0);			
