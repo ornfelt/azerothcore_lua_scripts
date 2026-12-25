@@ -1,0 +1,13 @@
+diff --git a/other/LuaLS-Eluna-Parser/parser.py b/other/LuaLS-Eluna-Parser/parser.py
+index f0211c014452402be678fe6fe5c6bda7d82ea890..655aa12ba322845b6e3d448709be6decb70045b6 100644
+--- a/other/LuaLS-Eluna-Parser/parser.py
++++ b/other/LuaLS-Eluna-Parser/parser.py
+@@ -301,7 +301,7 @@ def main():
+     output_directory = sys.argv[2]
+     
+     # Debug (Optional) - Default to false if not provided
+-    if(sys.argv[3]):
++    if len(sys.argv) > 3:
+         global debug
+         debug = True if sys.argv[3].lower() == 'true' else False
+     

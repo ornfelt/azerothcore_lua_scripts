@@ -1,0 +1,33 @@
+diff --git a/lua/lua-battlepass/README.md b/lua/lua-battlepass/README.md
+index 678fb8edebd4e329b51c26363300087092f01535..e976bd828104c0fbc0fdbc61f6e95a98149fbb7e 100755
+--- a/lua/lua-battlepass/README.md
++++ b/lua/lua-battlepass/README.md
+@@ -38,6 +38,8 @@ A complete Battle Pass progression system for AzerothCore 3.3.5a with ALE.
+    SOURCE sql/battlepass_characters.sql;
+    ```
+ 
++3. Restart the worldserver, then spawn the Battle Pass NPC in game with `.npc add 90100`
++
+ ### Client Addon
+ 
+ Copy `BattlePass/` folder to your WoW `Interface/AddOns/` directory or include it in a MPQ patch with the same hierarchy.
+diff --git a/lua/lua-battlepass/sql/battlepass_world.sql b/lua/lua-battlepass/sql/battlepass_world.sql
+index 571b95d904a3184f74df8059c66a839c8cbfd0ce..5aa1bc901ed944086a292bbef4cd2b5cd6a68ee7 100755
+--- a/lua/lua-battlepass/sql/battlepass_world.sql
++++ b/lua/lua-battlepass/sql/battlepass_world.sql
+@@ -134,3 +134,15 @@ INSERT IGNORE INTO `battlepass_progress_sources` (`source_type`, `source_subtype
+ -- Special
+ ('LOGIN_DAILY',      0, 100, 1.0, 1, 80, 1, 'First login of the day'),
+ ('CUSTOM',           0, 0,   1.0, 1, 80, 1, 'Custom events via admin command');
++
++-- ----------------------------------------------------------------------------
++-- NPC: Battle Pass Keeper (gossip in lua_scripts/battlepass/08_BP_NPC.lua)
++-- Uses the npc_entry from battlepass_config, spawn it in game with .npc add <npc_entry>
++-- ----------------------------------------------------------------------------
++SET @NPC_ENTRY := (SELECT CAST(`config_value` AS UNSIGNED) FROM `battlepass_config` WHERE `config_key` = 'npc_entry');
++
++INSERT IGNORE INTO `creature_template` (`entry`, `name`, `minlevel`, `maxlevel`, `faction`, `npcflag`, `BaseAttackTime`, `RangeAttackTime`, `unit_class`, `unit_flags`, `type`, `flags_extra`, `VerifiedBuild`) VALUES
++(@NPC_ENTRY, 'Battle Pass Keeper', 80, 80, 35, 1, 2000, 2000, 1, 768, 7, 2, 0);
++
++INSERT IGNORE INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
++(@NPC_ENTRY, 0, 29481, 1, 1, 0);

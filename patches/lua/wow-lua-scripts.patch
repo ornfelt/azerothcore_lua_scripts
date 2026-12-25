@@ -1,0 +1,83 @@
+diff --git a/lua/wow-lua-scripts/npc_profesiones/npc_professions.sql b/lua/wow-lua-scripts/npc_profesiones/npc_professions.sql
+index 90a6b0cf286196ac5d633ff3314ca0f6c6be8439..ce17a15e51998932fa4bfe19468b42394c2ccd1f 100644
+--- a/lua/wow-lua-scripts/npc_profesiones/npc_professions.sql
++++ b/lua/wow-lua-scripts/npc_profesiones/npc_professions.sql
+@@ -1,11 +1,11 @@
+ DELETE FROM `creature_template` WHERE `entry`=200004;
+-INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `scale`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `mechanic_immune_mask`, `spell_school_immune_mask`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+-(200004, 0, 0, 0, 0, 0, 'Oscar Isidro Parrilli', 'Profesiones 450', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 1, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 0, 0, 2, '', 12340);
++INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
++(200004, 0, 0, 0, 0, 0, 'Oscar Isidro Parrilli', 'Profesiones 450', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 2, '', 12340);
+ 
+ DELETE FROM `creature_template_model` WHERE `CreatureID`=200004;
+ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+ (200004, 0, 18718, 1, 1, 0);
+ 
+-DELETE FROM `creature` WHERE `id1`=200004;
+-INSERT INTO `creature` (`guid`, `id1`, `id2`, `id3`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
+-(4000004, 200004, 0, 0, 571, 0, 0, 1, 1, 0, 5787.18, 450.444, 658.782, 6.21808, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0, 0, '');
++DELETE FROM `creature` WHERE `id`=200004;
++INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
++(4000004, 200004, 571, 0, 0, 1, 1, 0, 5787.18, 450.444, 658.782, 6.21808, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0, 0, '');
+diff --git a/lua/wow-lua-scripts/npc_skills/npc_skills.sql b/lua/wow-lua-scripts/npc_skills/npc_skills.sql
+index 21b0c5b44dd3ef483f514a7d5fba3b5f1cdf2018..51d6f9ac3c9fb385a27c31e4ce2ac145f1f107a2 100644
+--- a/lua/wow-lua-scripts/npc_skills/npc_skills.sql
++++ b/lua/wow-lua-scripts/npc_skills/npc_skills.sql
+@@ -1,11 +1,11 @@
+ DELETE FROM `creature_template` WHERE `entry`=200005;
+-INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `scale`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `mechanic_immune_mask`, `spell_school_immune_mask`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+-(200005, 0, 0, 0, 0, 0, 'René Favaloro', 'Skills: 400', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 1, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 0, 0, 2, '', 0);
++INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
++(200005, 0, 0, 0, 0, 0, 'René Favaloro', 'Skills: 400', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 2, '', 0);
+ 
+ DELETE FROM `creature_template_model` WHERE `CreatureID`=200005;
+ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+ (200005, 0, 18718, 1, 1, 0);
+ 
+-DELETE FROM `creature` WHERE `id1`=200005;
+-INSERT INTO `creature` (`guid`, `id1`, `id2`, `id3`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
+-(4000005, 200005, 0, 0, 571, 0, 0, 1, 1, 0, 5791.41, 434.75, 658.783, 0.578921, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0, 0, 'Npc de Skills 400');
++DELETE FROM `creature` WHERE `id`=200005;
++INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
++(4000005, 200005, 571, 0, 0, 1, 1, 0, 5791.41, 434.75, 658.783, 0.578921, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0, 0, 'Npc de Skills 400');
+diff --git a/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql b/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
+index 2db28fb77066dda47fbe73deee9a91838cda11e3..96147f2c79f58c6e03b3fc044597cac185e9812f 100644
+--- a/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
++++ b/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
+@@ -1,11 +1,11 @@
+ DELETE FROM `creature_template` WHERE `entry`=200000;
+-INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `scale`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `mechanic_immune_mask`, `spell_school_immune_mask`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+-(200000, 0, 0, 0, 0, 0, 'The Lich King', 'Completar misiones dk', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 1, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 0, 0, 2, '', 12340);
++INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
++(200000, 0, 0, 0, 0, 0, 'The Lich King', 'Completar misiones dk', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 2, '', 12340);
+ 
+ DELETE FROM `creature_template_model` WHERE `CreatureID`=200000;
+ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) 
+ VALUES (200000, 0, 24191, 1, 1, 0);
+ 
+-DELETE FROM `creature` WHERE `id1`=200000 AND `guid`=4000000;
+-INSERT INTO `creature` (`guid`, `id1`, `id2`, `id3`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
+-(4000000, 200000, 0, 0, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
++DELETE FROM `creature` WHERE `id`=200000 AND `guid`=4000000;
++INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
++(4000000, 200000, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
+diff --git a/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql b/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql
+index d96ff980398c14e44029a40568a5341496a275e4..a76bddd20f29bd4ba0babc4d7f2fff779309c0f5 100644
+--- a/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql
++++ b/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql
+@@ -1,11 +1,11 @@
+ DELETE FROM `creature_template` WHERE `entry`=200003;
+-INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `scale`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `mechanic_immune_mask`, `spell_school_immune_mask`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+-(200003, 0, 0, 0, 0, 0, 'Jaime Stiuso', 'Reputaciones Rasganorte', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 1, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 0, 0, 2, '', 12340);
++INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
++(200003, 0, 0, 0, 0, 0, 'Jaime Stiuso', 'Reputaciones Rasganorte', NULL, 0, 83, 83, 2, 35, 1, 1, 1, 1, 1, 20, 3, 0, 35, 2000, 2000, 1, 1, 1, 768, 2048, 0, 0, 6, 36, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 2000, 1, 1, 1, 0, 0, 1, 2, '', 12340);
+ 
+ DELETE FROM `creature_template_model` WHERE `CreatureID`=200003;
+ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+ (200003, 0, 18718, 1, 1, 0);
+ 
+ DELETE FROM `creature` WHERE `guid`=4000003;
+-INSERT INTO `creature` (`guid`, `id1`, `id2`, `id3`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
+-(4000003, 200003, 0, 0, 571, 0, 0, 1, 1, 0, 5787.9, 443.588, 658.783, 0.190944, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0);
++INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
++(4000003, 200003, 571, 0, 0, 1, 1, 0, 5787.9, 443.588, 658.783, 0.190944, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0);

@@ -1,0 +1,47 @@
+diff --git a/other/dinklepack_client_patcher/shalkith_patcher.py b/other/dinklepack_client_patcher/shalkith_patcher.py
+index 0d4529da03b0828c4cc41351957328e4a3f59a79..0763907d7f37bbfed853cd2b725cece24c58846f 100644
+--- a/other/dinklepack_client_patcher/shalkith_patcher.py
++++ b/other/dinklepack_client_patcher/shalkith_patcher.py
+@@ -52,12 +52,13 @@ def get_checksum(file):
+ 
+     return file_hash.hexdigest()  # to get a printable str instead of bytes
+   
+-def download_patch(patch,url=1):
++def download_patch(patch,url='1'):
+     # using the wget.exe file to download the patch like the current launcher.bat file does
+     # for example: _Tools\wget.exe -k --no-check-certificate --show-progress --content-disposition --directory-prefix=.\_Client\Data\ -c "https://www.dropbox.com/sh/7wto7lnj635qjws/AAC_-aNGG-swSXJZ-uFg1M46a/patch-8.mpq"
+-    if url == 1:
++    # the url choice is a string when it comes from the command line (sys.argv[2])
++    if str(url) == '1':
+         url = patch['downloadurl_1']
+-    elif url == 2:
++    elif str(url) == '2':
+         url = patch['downloadurl_2'].replace('229:8000','190:8000')
+     else:
+         print('Invalid URL')
+@@ -66,11 +67,13 @@ def download_patch(patch,url=1):
+     filename = patch['filename']
+     #os.system('_Tools\wget.exe -k --no-check-certificate --show-progress --content-disposition --directory-prefix=.\_Client\Data\ -c "{}"'.format(url))
+     command = '_Tools\wget.exe -k --no-check-certificate --show-progress --content-disposition --directory-prefix=.\_Client\Data\ -c "{}"'.format(url)
+-    result = subprocess.check_output(command)
+-    if 'ERROR 404: Not Found' in result:
++    # wget shows its progress and errors on stderr, and exits with 8 when the server answers with an
++    # error (ERROR 404: Not Found)
++    result = subprocess.run(command)
++    if result.returncode == 8:
+         return '404'
+-    else: 
+-        return '200'
++    result.check_returncode()
++    return '200'
+ 
+ def print_program_banner():
+     remove_temp_files()
+@@ -120,7 +123,6 @@ def check_patch(patch):
+                 else:
+                     log = download_patch(patch)
+ 
+-                log = download_patch(patch)
+                 if log == '404':
+                     download_log.append(filename+' had an invalid checksum - we tried to download it but it wasnt found. Please try again in 24 hours')
+                 else: 
