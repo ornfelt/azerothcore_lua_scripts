@@ -146,7 +146,7 @@ function BanHandlers.banPlayer(player, targetName, duration, reason, banType)
             accountId = targetPlayer:GetAccountId()
         else
             -- Try to find offline player
-            local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = '%s'", targetName))
+            local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
             if result then
                 accountId = result:GetUInt32(0)
             else
@@ -186,7 +186,7 @@ function BanHandlers.banPlayer(player, targetName, duration, reason, banType)
             charGuid = targetPlayer:GetGUIDLow()
         else
             -- Try to find offline player
-            local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
+            local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
             if result then
                 charGuid = result:GetUInt32(0)
             else
@@ -376,7 +376,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
     if banType == BAN_TYPE.ACCOUNT then
         -- Get account ID from character name
         local accountId = nil
-        local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = '%s'", targetName))
+        local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
         if result then
             accountId = result:GetUInt32(0)
         else
@@ -390,7 +390,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
     elseif banType == BAN_TYPE.CHARACTER then
         -- Get character GUID
         local charGuid = nil
-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
+        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
         if result then
             charGuid = result:GetUInt32(0)
         else
@@ -432,7 +432,7 @@ function BanHandlers.getBanInfo(player, targetName)
     
     -- Get account ID and character GUID
     local accountId, charGuid = nil, nil
-    local result = CharDBQuery(string.format("SELECT account, guid FROM characters WHERE name = '%s'", targetName))
+    local result = CharDBQuery(string.format("SELECT account, guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
     if result then
         accountId = result:GetUInt32(0)
         charGuid = result:GetUInt32(1)

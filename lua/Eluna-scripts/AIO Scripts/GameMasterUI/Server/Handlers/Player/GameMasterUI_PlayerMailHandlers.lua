@@ -59,7 +59,7 @@ function PlayerMailHandlers.sendPlayerMail(player, targetName, subject, body, go
         targetGuid = targetPlayer:GetGUIDLow()
     else
         -- Try to find offline player
-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
+        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
         if result then
             targetGuid = result:GetUInt32(0)
         else
@@ -130,7 +130,7 @@ function PlayerMailHandlers.sendPlayerMailWithItems(player, data)
         targetGuid = targetPlayer:GetGUIDLow()
     else
         -- Try to find offline player
-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
+        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
         if result then
             targetGuid = result:GetUInt32(0)
         else

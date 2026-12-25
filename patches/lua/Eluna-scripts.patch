@@ -407,6 +407,107 @@ index 506c0993eaf0aa8b6fb6ffca99ca095244060ef2..81e457c17374ec71346bf08ee17a69cd
      end
      
      -- Add category filter
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua
+index 298f7e9093eb765efb97d02324f6a47adb218cd6..dd21f5ec5099c09ddabb8f043a0e9cc53aa428c3 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua	
+@@ -146,7 +146,7 @@ function BanHandlers.banPlayer(player, targetName, duration, reason, banType)
+             accountId = targetPlayer:GetAccountId()
+         else
+             -- Try to find offline player
+-            local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = '%s'", targetName))
++            local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+             if result then
+                 accountId = result:GetUInt32(0)
+             else
+@@ -186,7 +186,7 @@ function BanHandlers.banPlayer(player, targetName, duration, reason, banType)
+             charGuid = targetPlayer:GetGUIDLow()
+         else
+             -- Try to find offline player
+-            local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
++            local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+             if result then
+                 charGuid = result:GetUInt32(0)
+             else
+@@ -376,7 +376,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+     if banType == BAN_TYPE.ACCOUNT then
+         -- Get account ID from character name
+         local accountId = nil
+-        local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = '%s'", targetName))
++        local result = CharDBQuery(string.format("SELECT account FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+         if result then
+             accountId = result:GetUInt32(0)
+         else
+@@ -390,7 +390,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+     elseif banType == BAN_TYPE.CHARACTER then
+         -- Get character GUID
+         local charGuid = nil
+-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
++        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+         if result then
+             charGuid = result:GetUInt32(0)
+         else
+@@ -432,7 +432,7 @@ function BanHandlers.getBanInfo(player, targetName)
+     
+     -- Get account ID and character GUID
+     local accountId, charGuid = nil, nil
+-    local result = CharDBQuery(string.format("SELECT account, guid FROM characters WHERE name = '%s'", targetName))
++    local result = CharDBQuery(string.format("SELECT account, guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+     if result then
+         accountId = result:GetUInt32(0)
+         charGuid = result:GetUInt32(1)
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_PlayerMailHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_PlayerMailHandlers.lua
+index c32d95d75adb471cb9023b0485098b4c7f1a0171..f1d8592d429b9ea2e4b83bfab26468ab3db6b412 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_PlayerMailHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_PlayerMailHandlers.lua	
+@@ -59,7 +59,7 @@ function PlayerMailHandlers.sendPlayerMail(player, targetName, subject, body, go
+         targetGuid = targetPlayer:GetGUIDLow()
+     else
+         -- Try to find offline player
+-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
++        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+         if result then
+             targetGuid = result:GetUInt32(0)
+         else
+@@ -130,7 +130,7 @@ function PlayerMailHandlers.sendPlayerMailWithItems(player, data)
+         targetGuid = targetPlayer:GetGUIDLow()
+     else
+         -- Try to find offline player
+-        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = '%s'", targetName))
++        local result = CharDBQuery(string.format("SELECT guid FROM characters WHERE name = %s", DatabaseHelper.QuoteValue(targetName)))
+         if result then
+             targetGuid = result:GetUInt32(0)
+         else
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua
+index 154fdc49715c3dcf9038757c1c1151e921884942..0757ce3f2f175c886a299db8fe68c5ca9fc61285 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua	
+@@ -28,8 +28,8 @@ end
+ 
+ function PlayerInventoryDataHandlers.queryAndSendInventory(player, targetName)
+     local guidQuery = CharDBQuery(string.format(
+-        "SELECT guid FROM characters WHERE name = '%s'",
+-        targetName
++        "SELECT guid FROM characters WHERE name = %s",
++        DatabaseHelper.QuoteValue(targetName)
+     ))
+ 
+     if not guidQuery then
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua
+index ca034b211637373f8c21f2eddcfa031d3abf68e7..367f5ee0c55883b945e60f261bd7a83a30b3dc56 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua	
+@@ -45,8 +45,8 @@ function PlayerSpellManagementHandlers.getPlayerSpells(player, targetName)
+     -- Always use database approach for consistency
+     -- First, get the character GUID
+     local guidQuery = CharDBQuery(string.format(
+-        "SELECT guid FROM characters WHERE name = '%s'",
+-        targetName
++        "SELECT guid FROM characters WHERE name = %s",
++        DatabaseHelper.QuoteValue(targetName)
+     ))
+     
+     if not guidQuery then
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua
 index 094a0fcdc35655ee277b258376eeb6a13034f1e0..e39767c5072ff8a51fec46a25e5632f2e909247b 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua	

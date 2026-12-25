@@ -45,8 +45,8 @@ function PlayerSpellManagementHandlers.getPlayerSpells(player, targetName)
     -- Always use database approach for consistency
     -- First, get the character GUID
     local guidQuery = CharDBQuery(string.format(
-        "SELECT guid FROM characters WHERE name = '%s'",
-        targetName
+        "SELECT guid FROM characters WHERE name = %s",
+        DatabaseHelper.QuoteValue(targetName)
     ))
     
     if not guidQuery then
