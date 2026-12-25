@@ -408,7 +408,7 @@ index 506c0993eaf0aa8b6fb6ffca99ca095244060ef2..81e457c17374ec71346bf08ee17a69cd
      
      -- Add category filter
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua
-index 298f7e9093eb765efb97d02324f6a47adb218cd6..dd21f5ec5099c09ddabb8f043a0e9cc53aa428c3 100644
+index 298f7e9093eb765efb97d02324f6a47adb218cd6..1669883efc1f10c2c45747504f8772b482cc82dc 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua	
 +++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_BanHandlers.lua	
 @@ -146,7 +146,7 @@ function BanHandlers.banPlayer(player, targetName, duration, reason, banType)
@@ -429,7 +429,58 @@ index 298f7e9093eb765efb97d02324f6a47adb218cd6..dd21f5ec5099c09ddabb8f043a0e9cc5
              if result then
                  charGuid = result:GetUInt32(0)
              else
-@@ -376,7 +376,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+@@ -253,6 +253,7 @@ end
+ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, duration, reason, staffName)
+     local currentTime = os.time()
+     local unbanTime = duration > 0 and (currentTime + duration) or 0
++    reason = DatabaseHelper.QuoteValue(reason)
+     
+     print(string.format("[GameMasterSystem] Executing SQL ban - Type: %s", BAN_TYPE_LABELS[banType]))
+     
+@@ -260,8 +261,8 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
+         -- Insert into account_banned table
+         local query = string.format(
+             "INSERT INTO account_banned (id, bandate, unbandate, bannedby, banreason, active) " ..
+-            "VALUES (%d, %d, %d, '%s', '%s', 1) " ..
+-            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s', active = 1",
++            "VALUES (%d, %d, %d, '%s', %s, 1) " ..
++            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s, active = 1",
+             accountId, currentTime, unbanTime, staffName, reason,
+             currentTime, unbanTime, staffName, reason
+         )
+@@ -304,16 +305,16 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
+         if hasActive then
+             query = string.format(
+                 "INSERT INTO character_banned (guid, bandate, unbandate, bannedby, banreason, active) " ..
+-                "VALUES (%d, %d, %d, '%s', '%s', 1) " ..
+-                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s', active = 1",
++                "VALUES (%d, %d, %d, '%s', %s, 1) " ..
++                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s, active = 1",
+                 charGuid, currentTime, unbanTime, staffName, reason,
+                 currentTime, unbanTime, staffName, reason
+             )
+         else
+             query = string.format(
+                 "INSERT INTO character_banned (guid, bandate, unbandate, bannedby, banreason) " ..
+-                "VALUES (%d, %d, %d, '%s', '%s') " ..
+-                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s'",
++                "VALUES (%d, %d, %d, '%s', %s) " ..
++                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s",
+                 charGuid, currentTime, unbanTime, staffName, reason,
+                 currentTime, unbanTime, staffName, reason
+             )
+@@ -336,8 +337,8 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
+         -- Insert into ip_banned table
+         local query = string.format(
+             "INSERT INTO ip_banned (ip, bandate, unbandate, bannedby, banreason) " ..
+-            "VALUES ('%s', %d, %d, '%s', '%s') " ..
+-            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s'",
++            "VALUES ('%s', %d, %d, '%s', %s) " ..
++            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s",
+             ipAddress, currentTime, unbanTime, staffName, reason,
+             currentTime, unbanTime, staffName, reason
+         )
+@@ -376,7 +377,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
      if banType == BAN_TYPE.ACCOUNT then
          -- Get account ID from character name
          local accountId = nil
@@ -438,7 +489,16 @@ index 298f7e9093eb765efb97d02324f6a47adb218cd6..dd21f5ec5099c09ddabb8f043a0e9cc5
          if result then
              accountId = result:GetUInt32(0)
          else
-@@ -390,7 +390,7 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+@@ -384,13 +385,14 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+             return
+         end
+         
+-        -- Remove from account_banned
+-        success = AuthDBExecute(string.format("DELETE FROM account_banned WHERE id = %d", accountId))
++        -- Remove from account_banned (the delete returns no result, so look for a ban first)
++        success = AuthDBQuery(string.format("SELECT 1 FROM account_banned WHERE id = %d", accountId)) ~= nil
++        AuthDBExecute(string.format("DELETE FROM account_banned WHERE id = %d", accountId))
+         
      elseif banType == BAN_TYPE.CHARACTER then
          -- Get character GUID
          local charGuid = nil
@@ -447,7 +507,17 @@ index 298f7e9093eb765efb97d02324f6a47adb218cd6..dd21f5ec5099c09ddabb8f043a0e9cc5
          if result then
              charGuid = result:GetUInt32(0)
          else
-@@ -432,7 +432,7 @@ function BanHandlers.getBanInfo(player, targetName)
+@@ -399,7 +401,8 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
+         end
+         
+         -- Delete from characters DB (ensureCharacterBannedTable guarantees it exists)
+-        success = CharDBExecute(string.format("DELETE FROM character_banned WHERE guid = %d", charGuid))
++        success = CharDBQuery(string.format("SELECT 1 FROM character_banned WHERE guid = %d", charGuid)) ~= nil
++        CharDBExecute(string.format("DELETE FROM character_banned WHERE guid = %d", charGuid))
+         
+     elseif banType == BAN_TYPE.IP then
+         Utils.sendMessage(player, "error", "IP unban requires the IP address, not player name.")
+@@ -432,7 +435,7 @@ function BanHandlers.getBanInfo(player, targetName)
      
      -- Get account ID and character GUID
      local accountId, charGuid = nil, nil
@@ -493,6 +563,30 @@ index 154fdc49715c3dcf9038757c1c1151e921884942..0757ce3f2f175c886a299db8fe68c5ca
      ))
  
      if not guidQuery then
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/PlayerData/PlayerActionHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/PlayerData/PlayerActionHandlers.lua
+index 0d94e0231779b7edb2537903b6027cdff2f1dff9..87e0f3347435df6d2d58f83de3d98191dc80e0f1 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/PlayerData/PlayerActionHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/PlayerData/PlayerActionHandlers.lua	
+@@ -192,16 +192,16 @@ function PlayerActionHandlers.batchSummon(player, playerNames)
+             onlineCount = onlineCount + 1
+         else
+             -- Player not online, check if they exist in database and update position
+-            local escapedName = targetName:gsub("'", "''")  -- Escape single quotes for SQL
++            local escapedName = DatabaseHelper.QuoteValue(targetName)  -- Escape and quote for SQL
+             
+             -- Check if player exists
+-            local checkQuery = string.format("SELECT guid FROM characters WHERE name = '%s'", escapedName)
++            local checkQuery = string.format("SELECT guid FROM characters WHERE name = %s", escapedName)
+             local result = CharDBQuery(checkQuery)
+             
+             if result then
+                 -- Player exists, update their position for next login
+                 local updateQuery = string.format(
+-                    "UPDATE characters SET position_x = %f, position_y = %f, position_z = %f, map = %d, orientation = %f WHERE name = '%s'",
++                    "UPDATE characters SET position_x = %f, position_y = %f, position_z = %f, map = %d, orientation = %f WHERE name = %s",
+                     x, y, z, mapId, o, escapedName
+                 )
+                 CharDBExecute(updateQuery)
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua
 index ca034b211637373f8c21f2eddcfa031d3abf68e7..367f5ee0c55883b945e60f261bd7a83a30b3dc56 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua	

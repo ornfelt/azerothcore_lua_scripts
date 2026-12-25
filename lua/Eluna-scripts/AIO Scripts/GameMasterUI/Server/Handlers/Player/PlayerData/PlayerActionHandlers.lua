@@ -192,16 +192,16 @@ function PlayerActionHandlers.batchSummon(player, playerNames)
             onlineCount = onlineCount + 1
         else
             -- Player not online, check if they exist in database and update position
-            local escapedName = targetName:gsub("'", "''")  -- Escape single quotes for SQL
+            local escapedName = DatabaseHelper.QuoteValue(targetName)  -- Escape and quote for SQL
             
             -- Check if player exists
-            local checkQuery = string.format("SELECT guid FROM characters WHERE name = '%s'", escapedName)
+            local checkQuery = string.format("SELECT guid FROM characters WHERE name = %s", escapedName)
             local result = CharDBQuery(checkQuery)
             
             if result then
                 -- Player exists, update their position for next login
                 local updateQuery = string.format(
-                    "UPDATE characters SET position_x = %f, position_y = %f, position_z = %f, map = %d, orientation = %f WHERE name = '%s'",
+                    "UPDATE characters SET position_x = %f, position_y = %f, position_z = %f, map = %d, orientation = %f WHERE name = %s",
                     x, y, z, mapId, o, escapedName
                 )
                 CharDBExecute(updateQuery)

@@ -253,6 +253,7 @@ end
 function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, duration, reason, staffName)
     local currentTime = os.time()
     local unbanTime = duration > 0 and (currentTime + duration) or 0
+    reason = DatabaseHelper.QuoteValue(reason)
     
     print(string.format("[GameMasterSystem] Executing SQL ban - Type: %s", BAN_TYPE_LABELS[banType]))
     
@@ -260,8 +261,8 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
         -- Insert into account_banned table
         local query = string.format(
             "INSERT INTO account_banned (id, bandate, unbandate, bannedby, banreason, active) " ..
-            "VALUES (%d, %d, %d, '%s', '%s', 1) " ..
-            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s', active = 1",
+            "VALUES (%d, %d, %d, '%s', %s, 1) " ..
+            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s, active = 1",
             accountId, currentTime, unbanTime, staffName, reason,
             currentTime, unbanTime, staffName, reason
         )
@@ -304,16 +305,16 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
         if hasActive then
             query = string.format(
                 "INSERT INTO character_banned (guid, bandate, unbandate, bannedby, banreason, active) " ..
-                "VALUES (%d, %d, %d, '%s', '%s', 1) " ..
-                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s', active = 1",
+                "VALUES (%d, %d, %d, '%s', %s, 1) " ..
+                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s, active = 1",
                 charGuid, currentTime, unbanTime, staffName, reason,
                 currentTime, unbanTime, staffName, reason
             )
         else
             query = string.format(
                 "INSERT INTO character_banned (guid, bandate, unbandate, bannedby, banreason) " ..
-                "VALUES (%d, %d, %d, '%s', '%s') " ..
-                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s'",
+                "VALUES (%d, %d, %d, '%s', %s) " ..
+                "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s",
                 charGuid, currentTime, unbanTime, staffName, reason,
                 currentTime, unbanTime, staffName, reason
             )
@@ -336,8 +337,8 @@ function BanHandlers.executeSQLBan(banType, accountId, charGuid, ipAddress, dura
         -- Insert into ip_banned table
         local query = string.format(
             "INSERT INTO ip_banned (ip, bandate, unbandate, bannedby, banreason) " ..
-            "VALUES ('%s', %d, %d, '%s', '%s') " ..
-            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = '%s'",
+            "VALUES ('%s', %d, %d, '%s', %s) " ..
+            "ON DUPLICATE KEY UPDATE bandate = %d, unbandate = %d, bannedby = '%s', banreason = %s",
             ipAddress, currentTime, unbanTime, staffName, reason,
             currentTime, unbanTime, staffName, reason
         )
@@ -384,8 +385,9 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
             return
         end
         
-        -- Remove from account_banned
-        success = AuthDBExecute(string.format("DELETE FROM account_banned WHERE id = %d", accountId))
+        -- Remove from account_banned (the delete returns no result, so look for a ban first)
+        success = AuthDBQuery(string.format("SELECT 1 FROM account_banned WHERE id = %d", accountId)) ~= nil
+        AuthDBExecute(string.format("DELETE FROM account_banned WHERE id = %d", accountId))
         
     elseif banType == BAN_TYPE.CHARACTER then
         -- Get character GUID
@@ -399,7 +401,8 @@ function BanHandlers.unbanPlayer(player, targetName, banType)
         end
         
         -- Delete from characters DB (ensureCharacterBannedTable guarantees it exists)
-        success = CharDBExecute(string.format("DELETE FROM character_banned WHERE guid = %d", charGuid))
+        success = CharDBQuery(string.format("SELECT 1 FROM character_banned WHERE guid = %d", charGuid)) ~= nil
+        CharDBExecute(string.format("DELETE FROM character_banned WHERE guid = %d", charGuid))
         
     elseif banType == BAN_TYPE.IP then
         Utils.sendMessage(player, "error", "IP unban requires the IP address, not player name.")
