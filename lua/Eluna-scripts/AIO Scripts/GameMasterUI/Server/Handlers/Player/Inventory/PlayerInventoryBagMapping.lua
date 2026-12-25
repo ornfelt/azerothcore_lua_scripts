@@ -1,5 +1,7 @@
 local PlayerInventoryBagMapping = {}
 
+local Config = require("GameMasterUI.Server.Core.GameMasterUI_Config")
+
 function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
     local bagMapping = {}
     local bagItemToSlot = {}
@@ -13,12 +15,12 @@ function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
             it.name
         FROM character_inventory ci
         JOIN item_instance ii ON ci.item = ii.guid
-        JOIN world.item_template it ON ii.itemEntry = it.entry
+        JOIN %s.item_template it ON ii.itemEntry = it.entry
         WHERE ci.guid = %d
         AND ci.bag = 0
         AND ci.slot >= 19 AND ci.slot <= 22
         AND it.class = 1
-    ]], characterGuid)
+    ]], Config.database.names.world, characterGuid)
 
     local bagMappingResult = CharDBQuery(bagMappingQuery)
 
@@ -50,12 +52,12 @@ function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
             it.name
         FROM character_inventory ci
         JOIN item_instance ii ON ci.item = ii.guid
-        JOIN world.item_template it ON ii.itemEntry = it.entry
+        JOIN %s.item_template it ON ii.itemEntry = it.entry
         WHERE ci.guid = %d
         AND ci.bag = 0
         AND ci.slot >= 67 AND ci.slot <= 73
         AND it.class = 1
-    ]], characterGuid)
+    ]], Config.database.names.world, characterGuid)
 
     local bankBagResult = CharDBQuery(bankBagQuery)
     if bankBagResult then

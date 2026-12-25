@@ -10,6 +10,65 @@ index ecfcdf21f331babc3a608d9ae6af08427430c8b7..0cd42c1fb13f406644ab29c256b0defa
 +WorldDBQuery("INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES (190025, 0, 0, 0, 0, 0, 'Charlie', 'Character Customizer', NULL, 0, 10, 10, 0, 35, 3, 1.2, 1.24286, 1, 1, 20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 1, 2, '', 12340);")
 +WorldDBQuery("DELETE FROM `creature_template_model` WHERE `CreatureID`=190025;")
 +WorldDBQuery("INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES (190025, 0, 31706, 1, 1, 12340);")
+diff --git a/lua/RandomScriptsforAzerothCore/Money_Conversion.lua b/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
+index 995c1bd72f06b74035dd3ca323a0b245c6446da2..1119fbbeb42efd2e9abf5132168acbdfd77bfa7b 100644
+--- a/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
++++ b/lua/RandomScriptsforAzerothCore/Money_Conversion.lua
+@@ -91,11 +91,11 @@ function Transmute.onGossipHello(event, player, object)
+         self:SendPacket(data)
+     end
+ 	
+-	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
++	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
+     QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
+     QuantidadePlatinum = QuantidadePlatinum1
+ 
+-	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
++	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
+     QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
+     QuantidadePlatinum2 = QuantidadePlatinum3
+ 	
+@@ -130,11 +130,11 @@ RegisterPlayerEvent(42, Transmute.onCommand)
+ 
+ function OnGossipSelect(event, player, object, sender, intid, code, menuid)
+ 
+-	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
++	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
+     QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
+     QuantidadePlatinum = QuantidadePlatinum1
+ 
+-	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
++	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
+     QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
+     QuantidadePlatinum2 = QuantidadePlatinum3
+ 
+@@ -192,7 +192,7 @@ if(intid == 6) then
+ 
+ if(intid == 21) then
+   if(QuantidadePlatinum>=1) then
+-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_amount = (platinum_amount-1) WHERE name = '"..player:GetName().."'");  
++     CharDBQuery("UPDATE Platinum_Bars SET platinum_amount = (platinum_amount-1) WHERE name = '"..player:GetName().."'");  
+      player:AddItem(500000, 2)
+      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B401 |cFF387AACGold Bars |cffffff00for |cff1B6B402 |cFF387AACGold Coins|cffffff00.")        
+      player:GossipComplete()
+@@ -204,7 +204,7 @@ end
+ 
+ if(intid == 22) then
+   if(QuantidadePlatinum2>=1) then
+-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_pieces = (platinum_pieces-1) WHERE name = '"..player:GetName().."'"); 
++     CharDBQuery("UPDATE Platinum_Bars SET platinum_pieces = (platinum_pieces-1) WHERE name = '"..player:GetName().."'"); 
+      player:SetCoinage(1000000000) 
+      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B401 |cFF387AACGold Coin |cffffff00for |cFF387AAC100.000g|cffffff00.")       
+      player:GossipComplete()
+@@ -216,7 +216,7 @@ end
+ 
+ if(intid == 23) then
+   if(QuantidadePlatinum2>=2) then
+-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_pieces = (platinum_pieces-2) WHERE name = '"..player:GetName().."'");  
++     CharDBQuery("UPDATE Platinum_Bars SET platinum_pieces = (platinum_pieces-2) WHERE name = '"..player:GetName().."'");  
+      player:AddItem(500002, 1) 
+      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B402 |cFF387AACGold Coins |cffffff00for |cff1B6B401 |cFF387AACGold Bars|cffffff00.")        
+      player:GossipComplete()
 diff --git a/lua/RandomScriptsforAzerothCore/StartWithPet.lua b/lua/RandomScriptsforAzerothCore/StartWithPet.lua
 index 00130d1adf5eae2a50ad99472d62ba83296c09ea..3646a41f2d5ffb68254baf0c4c3af0dacb6d600b 100644
 --- a/lua/RandomScriptsforAzerothCore/StartWithPet.lua

@@ -91,11 +91,11 @@ function Transmute.onGossipHello(event, player, object)
         self:SendPacket(data)
     end
 	
-	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
+	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
     QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
     QuantidadePlatinum = QuantidadePlatinum1
 
-	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
+	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
     QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
     QuantidadePlatinum2 = QuantidadePlatinum3
 	
@@ -130,11 +130,11 @@ RegisterPlayerEvent(42, Transmute.onCommand)
 
 function OnGossipSelect(event, player, object, sender, intid, code, menuid)
 
-	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
+	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
     QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
     QuantidadePlatinum = QuantidadePlatinum1
 
-	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From  characters.Platinum_Bars WHERE name = '"..player:GetName().."'");
+	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
     QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
     QuantidadePlatinum2 = QuantidadePlatinum3
 
@@ -192,7 +192,7 @@ if(intid == 6) then
 
 if(intid == 21) then
   if(QuantidadePlatinum>=1) then
-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_amount = (platinum_amount-1) WHERE name = '"..player:GetName().."'");  
+     CharDBQuery("UPDATE Platinum_Bars SET platinum_amount = (platinum_amount-1) WHERE name = '"..player:GetName().."'");  
      player:AddItem(500000, 2)
      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B401 |cFF387AACGold Bars |cffffff00for |cff1B6B402 |cFF387AACGold Coins|cffffff00.")        
      player:GossipComplete()
@@ -204,7 +204,7 @@ end
 
 if(intid == 22) then
   if(QuantidadePlatinum2>=1) then
-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_pieces = (platinum_pieces-1) WHERE name = '"..player:GetName().."'"); 
+     CharDBQuery("UPDATE Platinum_Bars SET platinum_pieces = (platinum_pieces-1) WHERE name = '"..player:GetName().."'"); 
      player:SetCoinage(1000000000) 
      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B401 |cFF387AACGold Coin |cffffff00for |cFF387AAC100.000g|cffffff00.")       
      player:GossipComplete()
@@ -216,7 +216,7 @@ end
 
 if(intid == 23) then
   if(QuantidadePlatinum2>=2) then
-     WorldDBQuery("UPDATE  characters.Platinum_Bars SET platinum_pieces = (platinum_pieces-2) WHERE name = '"..player:GetName().."'");  
+     CharDBQuery("UPDATE Platinum_Bars SET platinum_pieces = (platinum_pieces-2) WHERE name = '"..player:GetName().."'");  
      player:AddItem(500002, 1) 
      player:SendBroadcastMessage("|cffffff00Purchase successfully done: |cff1B6B402 |cFF387AACGold Coins |cffffff00for |cff1B6B401 |cFF387AACGold Bars|cffffff00.")        
      player:GossipComplete()

@@ -3,6 +3,7 @@
 local MSGQC = "#qc" -- Command
 local RANK_REQUIRED = 3 -- GM Rank
 local GOLD_DEDUCTION_PERCENTAGE = 0.025 -- Set the amount of gold you want to take from the player (0.025 = 2.5%)
+local CHARACTERS_DB = "acore_characters" -- Name of your characters database
 
 local QUEST_STATUS_COMPLETE = 1 -- 1 = complete
 local QUEST_STATUS_INCOMPLETE = 3 -- 3 = incomplete
@@ -19,7 +20,7 @@ local function completeQuestsForPlayer(player)
     -- Find all incomplete quests for the player
     local questQuery =
     WorldDBQuery(
-        "SELECT ID, LogTitle FROM  world.quest_template WHERE ID IN (SELECT quest FROM characters.character_queststatus WHERE guid = "
+        "SELECT ID, LogTitle FROM quest_template WHERE ID IN (SELECT quest FROM " .. CHARACTERS_DB .. ".character_queststatus WHERE guid = "
         ..
         player:GetGUIDLow() .. " AND status = " .. QUEST_STATUS_INCOMPLETE .. ")"
     )

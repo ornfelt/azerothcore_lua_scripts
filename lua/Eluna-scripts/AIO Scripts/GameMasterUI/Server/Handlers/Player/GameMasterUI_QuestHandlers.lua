@@ -41,7 +41,7 @@ local REFRESH_DELAY_MS = 200
 local function pushQuestLog(gmPlayer, targetName, targetGuid)
     local query = string.format(
         "SELECT cs.quest, qt.LogTitle, cs.status FROM character_queststatus cs " ..
-        "LEFT JOIN world.quest_template qt ON cs.quest = qt.ID " ..
+        "LEFT JOIN " .. Config.database.names.world .. ".quest_template qt ON cs.quest = qt.ID " ..
         "WHERE cs.guid = %d AND cs.status != 6 ORDER BY cs.quest ASC",
         targetGuid
     )
@@ -184,7 +184,7 @@ function QuestHandlers.getPlayerCompletedQuests(player, targetName, offset, page
 
         local dataQuery = string.format(
             "SELECT cr.quest, qt.LogTitle FROM character_queststatus_rewarded cr " ..
-            "LEFT JOIN world.quest_template qt ON cr.quest = qt.ID " ..
+            "LEFT JOIN " .. Config.database.names.world .. ".quest_template qt ON cr.quest = qt.ID " ..
             "WHERE cr.guid = %d ORDER BY cr.quest ASC LIMIT %d OFFSET %d",
             targetGuid, pageSize + 1, offset
         )

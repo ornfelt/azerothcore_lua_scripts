@@ -26,7 +26,7 @@ function BankSystemHandler.DepositGold(player, amount)
     if playerGold >= amount then
         print("Debug: Depositing gold.")
         local query = string.format(
-            "INSERT INTO auth.account_bank (account_id, gold_amount) VALUES (%d, %d) ON DUPLICATE KEY UPDATE gold_amount = gold_amount + %d",
+            "INSERT INTO account_bank (account_id, gold_amount) VALUES (%d, %d) ON DUPLICATE KEY UPDATE gold_amount = gold_amount + %d",
             accountId, amount, amount)
         AuthDBExecute(query)
         player:ModifyMoney(-amount * 10000)
@@ -47,7 +47,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
     local goldAmount = goldCache[accountId]
 
     if goldAmount == nil then
-        local query = string.format("SELECT gold_amount FROM auth.account_bank WHERE account_id = %d", accountId)
+        local query = string.format("SELECT gold_amount FROM account_bank WHERE account_id = %d", accountId)
         local result = AuthDBQuery(query)
         if result then
             goldAmount = result:GetInt32(0)
@@ -60,7 +60,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
 
     if goldAmount >= amount then
         local updateQuery = string.format(
-            "UPDATE auth.account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
+            "UPDATE account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
         AuthDBExecute(updateQuery)
         player:ModifyMoney(amount * 10000)
         player:SendBroadcastMessage("You have withdrawn " .. amount .. " gold from your bank account.")
@@ -79,7 +79,7 @@ function BankSystemHandler.SendGoldAmount(player)
     local goldAmount = goldCache[accountId]
 
     if goldAmount == nil then
-        local query = string.format("SELECT gold_amount FROM auth.account_bank WHERE account_id = %d", accountId)
+        local query = string.format("SELECT gold_amount FROM account_bank WHERE account_id = %d", accountId)
         local result = AuthDBQuery(query)
         if result then
             goldAmount = result:GetInt32(0)

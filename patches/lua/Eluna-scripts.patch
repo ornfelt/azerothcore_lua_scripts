@@ -1,3 +1,43 @@
+diff --git a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua
+index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342cf56d9b2d 100644
+--- a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
+@@ -26,7 +26,7 @@ function BankSystemHandler.DepositGold(player, amount)
+     if playerGold >= amount then
+         print("Debug: Depositing gold.")
+         local query = string.format(
+-            "INSERT INTO auth.account_bank (account_id, gold_amount) VALUES (%d, %d) ON DUPLICATE KEY UPDATE gold_amount = gold_amount + %d",
++            "INSERT INTO account_bank (account_id, gold_amount) VALUES (%d, %d) ON DUPLICATE KEY UPDATE gold_amount = gold_amount + %d",
+             accountId, amount, amount)
+         AuthDBExecute(query)
+         player:ModifyMoney(-amount * 10000)
+@@ -47,7 +47,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
+     local goldAmount = goldCache[accountId]
+ 
+     if goldAmount == nil then
+-        local query = string.format("SELECT gold_amount FROM auth.account_bank WHERE account_id = %d", accountId)
++        local query = string.format("SELECT gold_amount FROM account_bank WHERE account_id = %d", accountId)
+         local result = AuthDBQuery(query)
+         if result then
+             goldAmount = result:GetInt32(0)
+@@ -60,7 +60,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
+ 
+     if goldAmount >= amount then
+         local updateQuery = string.format(
+-            "UPDATE auth.account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
++            "UPDATE account_bank SET gold_amount = gold_amount - %d WHERE account_id = %d", amount, accountId)
+         AuthDBExecute(updateQuery)
+         player:ModifyMoney(amount * 10000)
+         player:SendBroadcastMessage("You have withdrawn " .. amount .. " gold from your bank account.")
+@@ -79,7 +79,7 @@ function BankSystemHandler.SendGoldAmount(player)
+     local goldAmount = goldCache[accountId]
+ 
+     if goldAmount == nil then
+-        local query = string.format("SELECT gold_amount FROM auth.account_bank WHERE account_id = %d", accountId)
++        local query = string.format("SELECT gold_amount FROM account_bank WHERE account_id = %d", accountId)
+         local result = AuthDBQuery(query)
+         if result then
+             goldAmount = result:GetInt32(0)
 diff --git a/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql b/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql
 index bcb263f2da7892b6a2db200441c83f110924f61d..1aefe473321f8e268fc8fcd48401632224b5db08 100644
 --- a/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql	
@@ -548,6 +588,70 @@ index c32d95d75adb471cb9023b0485098b4c7f1a0171..f1d8592d429b9ea2e4b83bfab26468ab
          if result then
              targetGuid = result:GetUInt32(0)
          else
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_QuestHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_QuestHandlers.lua
+index 089b6655caf75148cb63347cda4c9448869a455a..20f0651f71cfef8af35b417fd5ad8894d8e16b45 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_QuestHandlers.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/GameMasterUI_QuestHandlers.lua	
+@@ -41,7 +41,7 @@ local REFRESH_DELAY_MS = 200
+ local function pushQuestLog(gmPlayer, targetName, targetGuid)
+     local query = string.format(
+         "SELECT cs.quest, qt.LogTitle, cs.status FROM character_queststatus cs " ..
+-        "LEFT JOIN world.quest_template qt ON cs.quest = qt.ID " ..
++        "LEFT JOIN " .. Config.database.names.world .. ".quest_template qt ON cs.quest = qt.ID " ..
+         "WHERE cs.guid = %d AND cs.status != 6 ORDER BY cs.quest ASC",
+         targetGuid
+     )
+@@ -184,7 +184,7 @@ function QuestHandlers.getPlayerCompletedQuests(player, targetName, offset, page
+ 
+         local dataQuery = string.format(
+             "SELECT cr.quest, qt.LogTitle FROM character_queststatus_rewarded cr " ..
+-            "LEFT JOIN world.quest_template qt ON cr.quest = qt.ID " ..
++            "LEFT JOIN " .. Config.database.names.world .. ".quest_template qt ON cr.quest = qt.ID " ..
+             "WHERE cr.guid = %d ORDER BY cr.quest ASC LIMIT %d OFFSET %d",
+             targetGuid, pageSize + 1, offset
+         )
+diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryBagMapping.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryBagMapping.lua
+index 2462e2f87c043b1e1a7a93d41ae2bcde72dfdfbc..5aed5d8b1a6ccacb694a12640c5b3ce738746001 100644
+--- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryBagMapping.lua	
++++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryBagMapping.lua	
+@@ -1,5 +1,7 @@
+ local PlayerInventoryBagMapping = {}
+ 
++local Config = require("GameMasterUI.Server.Core.GameMasterUI_Config")
++
+ function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
+     local bagMapping = {}
+     local bagItemToSlot = {}
+@@ -13,12 +15,12 @@ function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
+             it.name
+         FROM character_inventory ci
+         JOIN item_instance ii ON ci.item = ii.guid
+-        JOIN world.item_template it ON ii.itemEntry = it.entry
++        JOIN %s.item_template it ON ii.itemEntry = it.entry
+         WHERE ci.guid = %d
+         AND ci.bag = 0
+         AND ci.slot >= 19 AND ci.slot <= 22
+         AND it.class = 1
+-    ]], characterGuid)
++    ]], Config.database.names.world, characterGuid)
+ 
+     local bagMappingResult = CharDBQuery(bagMappingQuery)
+ 
+@@ -50,12 +52,12 @@ function PlayerInventoryBagMapping.getBagMapping(characterGuid, targetName)
+             it.name
+         FROM character_inventory ci
+         JOIN item_instance ii ON ci.item = ii.guid
+-        JOIN world.item_template it ON ii.itemEntry = it.entry
++        JOIN %s.item_template it ON ii.itemEntry = it.entry
+         WHERE ci.guid = %d
+         AND ci.bag = 0
+         AND ci.slot >= 67 AND ci.slot <= 73
+         AND it.class = 1
+-    ]], characterGuid)
++    ]], Config.database.names.world, characterGuid)
+ 
+     local bankBagResult = CharDBQuery(bankBagQuery)
+     if bankBagResult then
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua
 index 154fdc49715c3dcf9038757c1c1151e921884942..0757ce3f2f175c886a299db8fe68c5ca9fc61285 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Inventory/PlayerInventoryDataHandlers.lua	
@@ -1928,6 +2032,27 @@ index 33cd017091d9c63ea36d42afee9f9738dffcdf1e..50a4134255af0298bcbdef6457427eed
          if (query2) then
              return true
          end
+diff --git a/lua/Eluna-scripts/Quality of life stuff/QuestAutoComplete.lua b/lua/Eluna-scripts/Quality of life stuff/QuestAutoComplete.lua
+index fe3944cfe2edeb3b07632dfad5ad795a43ddac4d..17889e088e2b14ea9bd0ee259e4b92dd75a5c0fc 100644
+--- a/lua/Eluna-scripts/Quality of life stuff/QuestAutoComplete.lua	
++++ b/lua/Eluna-scripts/Quality of life stuff/QuestAutoComplete.lua	
+@@ -3,6 +3,7 @@
+ local MSGQC = "#qc" -- Command
+ local RANK_REQUIRED = 3 -- GM Rank
+ local GOLD_DEDUCTION_PERCENTAGE = 0.025 -- Set the amount of gold you want to take from the player (0.025 = 2.5%)
++local CHARACTERS_DB = "acore_characters" -- Name of your characters database
+ 
+ local QUEST_STATUS_COMPLETE = 1 -- 1 = complete
+ local QUEST_STATUS_INCOMPLETE = 3 -- 3 = incomplete
+@@ -19,7 +20,7 @@ local function completeQuestsForPlayer(player)
+     -- Find all incomplete quests for the player
+     local questQuery =
+     WorldDBQuery(
+-        "SELECT ID, LogTitle FROM  world.quest_template WHERE ID IN (SELECT quest FROM characters.character_queststatus WHERE guid = "
++        "SELECT ID, LogTitle FROM quest_template WHERE ID IN (SELECT quest FROM " .. CHARACTERS_DB .. ".character_queststatus WHERE guid = "
+         ..
+         player:GetGUIDLow() .. " AND status = " .. QUEST_STATUS_INCOMPLETE .. ")"
+     )
 diff --git a/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua b/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua
 index 01a2d3d749ab3a9b3882b2c80c6705c9bf235b5e..714114028512dcee372d43f2435f32fafa9fe8ca 100644
 --- a/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua	
