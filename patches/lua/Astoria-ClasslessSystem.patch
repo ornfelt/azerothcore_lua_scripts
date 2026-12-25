@@ -1,0 +1,15 @@
+diff --git a/lua/Astoria-ClasslessSystem/SQL/character_classless.sql b/lua/Astoria-ClasslessSystem/SQL/character_classless.sql
+index 6a3ad5599e0b1ec20607ab0eb1767bc9f55fdd5e..1d65fcf3d76ccda4a141dbf42e3b64128b270f47 100644
+--- a/lua/Astoria-ClasslessSystem/SQL/character_classless.sql
++++ b/lua/Astoria-ClasslessSystem/SQL/character_classless.sql
+@@ -12,9 +12,7 @@
+ /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+ 
+ 
+--- Exportiere Datenbank Struktur für characters
+-CREATE DATABASE IF NOT EXISTS `characters` /*!40100 DEFAULT CHARACTER SET utf8 */;
+-USE `characters`;
++-- Run this on the characters database
+ 
+ -- Exportiere Struktur von Tabelle characters.character_classless
+ CREATE TABLE IF NOT EXISTS `character_classless` (

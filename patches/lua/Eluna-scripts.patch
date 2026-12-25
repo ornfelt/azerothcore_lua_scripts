@@ -1,8 +1,27 @@
 diff --git a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua
-index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342cf56d9b2d 100644
+index 17944f97adb1605b6cae90935637b3dedfa4239e..891ff8f2b69e0276746bdb7591d36668766447b7 100644
 --- a/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
 +++ b/lua/Eluna-scripts/AIO Scripts/BankUI/BankServer.lua	
-@@ -26,7 +26,7 @@ function BankSystemHandler.DepositGold(player, amount)
+@@ -16,7 +16,18 @@ end
+ -- Cache table for storing gold amounts reduce database queries hopefully
+ local goldCache = {}
+ 
++-- The amount comes from the client, so it can be anything
++local function isValidAmount(player, amount)
++    if type(amount) == "number" and amount > 0 and amount == math.floor(amount) then
++        return true
++    end
++    player:SendBroadcastMessage("Please enter a valid amount of gold.")
++    return false
++end
++
+ function BankSystemHandler.DepositGold(player, amount)
++    if not isValidAmount(player, amount) then return end
++
+     local accountId = player:GetAccountId()
+     local playerGold = player:GetCoinage() / 10000 -- Convert copper to gold will just do gold
+ 
+@@ -26,7 +37,7 @@ function BankSystemHandler.DepositGold(player, amount)
      if playerGold >= amount then
          print("Debug: Depositing gold.")
          local query = string.format(
@@ -11,7 +30,13 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342c
              accountId, amount, amount)
          AuthDBExecute(query)
          player:ModifyMoney(-amount * 10000)
-@@ -47,7 +47,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
+@@ -43,11 +54,13 @@ function BankSystemHandler.DepositGold(player, amount)
+ end
+ 
+ function BankSystemHandler.WithdrawGold(player, amount)
++    if not isValidAmount(player, amount) then return end
++
+     local accountId = player:GetAccountId()
      local goldAmount = goldCache[accountId]
  
      if goldAmount == nil then
@@ -20,7 +45,7 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342c
          local result = AuthDBQuery(query)
          if result then
              goldAmount = result:GetInt32(0)
-@@ -60,7 +60,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
+@@ -60,7 +73,7 @@ function BankSystemHandler.WithdrawGold(player, amount)
  
      if goldAmount >= amount then
          local updateQuery = string.format(
@@ -29,7 +54,7 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342c
          AuthDBExecute(updateQuery)
          player:ModifyMoney(amount * 10000)
          player:SendBroadcastMessage("You have withdrawn " .. amount .. " gold from your bank account.")
-@@ -79,7 +79,7 @@ function BankSystemHandler.SendGoldAmount(player)
+@@ -79,7 +92,7 @@ function BankSystemHandler.SendGoldAmount(player)
      local goldAmount = goldCache[accountId]
  
      if goldAmount == nil then
@@ -38,6 +63,23 @@ index 17944f97adb1605b6cae90935637b3dedfa4239e..ee8ed71b51611e13a3d14e155cf4342c
          local result = AuthDBQuery(query)
          if result then
              goldAmount = result:GetInt32(0)
+diff --git a/lua/Eluna-scripts/AIO Scripts/BankUI/readme.md b/lua/Eluna-scripts/AIO Scripts/BankUI/readme.md
+index 91f987a00a5965da6be9d399e0bdedd9b01deb47..6e18193a6ed8739b19dfbca2992139d7ee8b8c1a 100644
+--- a/lua/Eluna-scripts/AIO Scripts/BankUI/readme.md	
++++ b/lua/Eluna-scripts/AIO Scripts/BankUI/readme.md	
+@@ -22,10 +22,10 @@ Before getting started with BankUI, make sure you have the following prerequisit
+ 
+ - A working AIO server. If you don't have one, you can follow the [AIO Installation Guide](https://github.com/Rochet2/AIO).
+ - A working Eluna installation. If you don't have one, you can follow the [Eluna Installation Guide](https://github.com/ElunaLuaEngine/Eluna/blob/master/README.md).
+-- The `account_bank` table created in your database. Make sure it is added to the `auth` database:
++- The `account_bank` table created in your database. Make sure it is added to the auth database (`acore_auth` on AzerothCore):
+ 
+   ```sql
+-  CREATE TABLE `auth`.`account_bank` (
++  CREATE TABLE `account_bank` (
+     `account_id` INT(10) UNSIGNED NOT NULL,
+     `gold_amount` BIGINT(20) UNSIGNED NOT NULL DEFAULT '0',
+     PRIMARY KEY (`account_id`) USING BTREE
 diff --git a/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql b/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql
 index bcb263f2da7892b6a2db200441c83f110924f61d..1aefe473321f8e268fc8fcd48401632224b5db08 100644
 --- a/lua/Eluna-scripts/AIO Scripts/Custom Racial UI/racial_tables.sql	

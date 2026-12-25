@@ -1,4 +1,4 @@
-use characters;
+-- Run this on the characters database
 CREATE TABLE xprates (
     guid INT(10) unsigned NOT NULL,
     rate int(10) unsigned NOT NULL DEFAULT '1',

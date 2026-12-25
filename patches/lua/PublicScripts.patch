@@ -1,0 +1,10 @@
+diff --git a/lua/PublicScripts/Eluna/Releases/Variable XP Rates/xprates.sql b/lua/PublicScripts/Eluna/Releases/Variable XP Rates/xprates.sql
+index 497967be4323d945958c632b2812b752048dc271..142562241cb5a8ff35fea90b1e7d4797db5aa55f 100644
+--- a/lua/PublicScripts/Eluna/Releases/Variable XP Rates/xprates.sql	
++++ b/lua/PublicScripts/Eluna/Releases/Variable XP Rates/xprates.sql	
+@@ -1,4 +1,4 @@
+-use characters;
++-- Run this on the characters database
+ CREATE TABLE xprates (
+     guid INT(10) unsigned NOT NULL,
+     rate int(10) unsigned NOT NULL DEFAULT '1',

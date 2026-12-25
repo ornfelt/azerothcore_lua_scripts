@@ -12,9 +12,7 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 
 
--- Exportiere Datenbank Struktur für characters
-CREATE DATABASE IF NOT EXISTS `characters` /*!40100 DEFAULT CHARACTER SET utf8 */;
-USE `characters`;
+-- Run this on the characters database
 
 -- Exportiere Struktur von Tabelle characters.character_classless
 CREATE TABLE IF NOT EXISTS `character_classless` (

@@ -16,7 +16,18 @@ end
 -- Cache table for storing gold amounts reduce database queries hopefully
 local goldCache = {}
 
+-- The amount comes from the client, so it can be anything
+local function isValidAmount(player, amount)
+    if type(amount) == "number" and amount > 0 and amount == math.floor(amount) then
+        return true
+    end
+    player:SendBroadcastMessage("Please enter a valid amount of gold.")
+    return false
+end
+
 function BankSystemHandler.DepositGold(player, amount)
+    if not isValidAmount(player, amount) then return end
+
     local accountId = player:GetAccountId()
     local playerGold = player:GetCoinage() / 10000 -- Convert copper to gold will just do gold
 
@@ -43,6 +54,8 @@ function BankSystemHandler.DepositGold(player, amount)
 end
 
 function BankSystemHandler.WithdrawGold(player, amount)
+    if not isValidAmount(player, amount) then return end
+
     local accountId = player:GetAccountId()
     local goldAmount = goldCache[accountId]
 

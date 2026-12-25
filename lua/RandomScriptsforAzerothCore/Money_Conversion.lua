@@ -54,11 +54,16 @@ local maxgold = 200000;
 local gold = maxgold*10000
 local goldcheck = gold - 1
 
+-- Players have no row until they get or store their first bar or coin
+local function Create_Bars_Row(player)
+    CharDBQuery("INSERT IGNORE INTO `Platinum_Bars` (`guid`, `name`, `race`, `class`) VALUES ('"..player:GetGUIDLow().."', '"..player:GetName().."', "..player:GetRace()..", "..player:GetClass()..")")
+end
+
 local function Transmute_Money(event, player, amount)
     if player:GetCoinage() >= goldcheck then
 		
 		player:SendBroadcastMessage("|cffffff00You have reached the gold limit,your money has been converted into:\n\n|cff1B6B40•   1 |cFF387AACGold Bar\n\n|cffffff00You can use the command|cffffffff: |cffffff00.|cff1B6B40transmute|cffffff00 to have acess to your convertion menu|cffffff00, and |cff1B6B40transmute |cffffff00it back to money if needed.")
-		CharDBQuery("INSERT IGNORE INTO `Platinum_Bars` (`guid`, `name`, `race`, `class`) VALUES ('"..player:GetGUIDLow().."', '"..player:GetName().."', "..player:GetRace()..", "..player:GetClass()..")")	
+		Create_Bars_Row(player)
 	    CharDBQuery("UPDATE `Platinum_Bars` SET `platinum_amount` = `platinum_amount` +1 WHERE `name` = '"..player:GetName().."'")
         
 		player:SetCoinage(player:GetCoinage() - goldcheck)		
@@ -92,11 +97,11 @@ function Transmute.onGossipHello(event, player, object)
     end
 	
 	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
-    QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
+    QuantidadePlatinum1 = Getplatinum_amount and Getplatinum_amount:GetUInt32(0) or 0;
     QuantidadePlatinum = QuantidadePlatinum1
 
 	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
-    QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
+    QuantidadePlatinum3 = Getplatinum_pieces and Getplatinum_pieces:GetUInt32(0) or 0;
     QuantidadePlatinum2 = QuantidadePlatinum3
 	
     local GetTime = CharDBQuery("SELECT totaltime FROM characters WHERE guid= "..player:GetGUIDLow().." ;");
@@ -131,11 +136,11 @@ RegisterPlayerEvent(42, Transmute.onCommand)
 function OnGossipSelect(event, player, object, sender, intid, code, menuid)
 
 	local Getplatinum_amount = CharDBQuery("SELECT platinum_amount From Platinum_Bars WHERE name = '"..player:GetName().."'");
-    QuantidadePlatinum1 = Getplatinum_amount:GetUInt32(0);
+    QuantidadePlatinum1 = Getplatinum_amount and Getplatinum_amount:GetUInt32(0) or 0;
     QuantidadePlatinum = QuantidadePlatinum1
 
 	local Getplatinum_pieces = CharDBQuery("SELECT platinum_pieces From Platinum_Bars WHERE name = '"..player:GetName().."'");
-    QuantidadePlatinum3 = Getplatinum_pieces:GetUInt32(0);
+    QuantidadePlatinum3 = Getplatinum_pieces and Getplatinum_pieces:GetUInt32(0) or 0;
     QuantidadePlatinum2 = QuantidadePlatinum3
 
 if(intid == 1) then
@@ -177,6 +182,7 @@ if(intid == 6) then
     player:GossipSetText(string.format("|c1B6B4000 --------------------------------------------\n                   Character information:\n --------------------------------------------\n Name:|cffffffff "..player:GetName().."|c1B6B4000                 Class:"..Class[player:GetClass()].."|c1B6B4000\n\n           |cff1B6B40•      |TInterface\\icons\\inv_ingot_03:18:18:0:-3|t|cFF387AACGold Bars:|cff1B6B40 "..QuantidadePlatinum.. "|c1B6B4000 \n           |cff1B6B40•      |TInterface\\icons\\inv_misc_coin_17:18:18:0:-3|t|cFF387AACGold Coins:|cff1B6B40 "..QuantidadePlatinum2.."|c1B6B4000  \n\nMenu dedicated for the players that care about the future and store their |cff1B6B40golds |c1B6B4000into |cff1B6B40bars|c1B6B4000, as a security method.\n\n|cff1B6B40Note|c1B6B4000: This menu displays the |cff1B6B40richest |c1B6B4000players, don't you see your name on the |cff1B6B40list|c1B6B4000? Simple, start to save |cff1B6B40money|c1B6B4000!"))
 
     local score = CharDBQuery("SELECT name,platinum_amount,platinum_pieces,race,class FROM Platinum_Bars ORDER BY platinum_amount and platinum_pieces DESC LIMIT 10")
+        if score then
         repeat
 		local playername = score:GetString(0);			
         local amount = score:GetUInt32(1);
@@ -185,6 +191,7 @@ if(intid == 6) then
 		local class = score:GetUInt32(4);		
 		player:GossipMenuAddItem(9," "..Team[T[race]].." |cff1B6B40"..score:GetString(0).."|r - |cFF387AACTotal Gold  |c1B6B4000= |cff1B6B40["..score:GetUInt32(1).."]|r |cFF387AACGold Coins  |c1B6B4000= |cff1B6B40["..score:GetUInt32(2).."]|r", 7, 1)
         until not score:NextRow()
+        end
         player:GossipMenuAddItem(3,"|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:22:22:0:0|t |cFF8B0000Back",0,499)
         player:GossipMenuAddItem(3,"|TInterface\\RaidFrame\\ReadyCheck-NotReady:22:22:0:0|t |cFF8B0000Nevermind",0,500)		
         player:GossipSendMenu(0x7FFFFFFF, player, MenuId) 
@@ -229,6 +236,7 @@ end
 if(intid == 11) then
    if(player:HasItem(500002, 1)) then
       player:RemoveItem(500002, 1)
+      Create_Bars_Row(player)
 	  
 	  CharDBQuery("UPDATE `Platinum_Bars` SET `platinum_amount` = `platinum_amount` +1 WHERE `name` = '"..player:GetName().."'")
 	 
@@ -243,6 +251,7 @@ end
 if(intid == 13) then
    if(player:HasItem(500000, 1)) then
       player:RemoveItem(500000, 1)
+      Create_Bars_Row(player)
 	  
 	  CharDBQuery("UPDATE `Platinum_Bars` SET `platinum_pieces` = `platinum_pieces` +1 WHERE `name` = '"..player:GetName().."'")
 	 

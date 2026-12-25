@@ -22,10 +22,10 @@ Before getting started with BankUI, make sure you have the following prerequisit
 
 - A working AIO server. If you don't have one, you can follow the [AIO Installation Guide](https://github.com/Rochet2/AIO).
 - A working Eluna installation. If you don't have one, you can follow the [Eluna Installation Guide](https://github.com/ElunaLuaEngine/Eluna/blob/master/README.md).
-- The `account_bank` table created in your database. Make sure it is added to the `auth` database:
+- The `account_bank` table created in your database. Make sure it is added to the auth database (`acore_auth` on AzerothCore):
 
   ```sql
-  CREATE TABLE `auth`.`account_bank` (
+  CREATE TABLE `account_bank` (
     `account_id` INT(10) UNSIGNED NOT NULL,
     `gold_amount` BIGINT(20) UNSIGNED NOT NULL DEFAULT '0',
     PRIMARY KEY (`account_id`) USING BTREE
