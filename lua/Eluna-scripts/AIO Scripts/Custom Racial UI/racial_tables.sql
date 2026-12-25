@@ -28,7 +28,7 @@ INSERT INTO `custom_racial_tabs` (`id`, `name`, `maxActiveSpells`, `icon`) VALUE
 (4, 'Profession perk', 2, 'inv_misc_gear_01'),
 (5, 'Profession item', 2, 'inv_misc_gear_01'),
 (6, 'Profession skill', 2, 'inv_misc_gear_01'),
-(7, 'Secondary skill', 3, 'inv_misc_gear_01'),
+(7, 'Secondary skill', 3, 'inv_misc_gear_01');
 
 -- Insert racial spells data and crafting
 INSERT INTO `custom_racial_spells` (`id`, `category`, `name`, `itemType`, `costType`, `cost`) VALUES (20577, 1, NULL, 'spell', 'gold', 10000);

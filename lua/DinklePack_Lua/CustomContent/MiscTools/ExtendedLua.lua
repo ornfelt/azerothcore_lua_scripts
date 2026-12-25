@@ -129,6 +129,9 @@ function CheatCommands.duplicate(informations)
 			WorldDBQuery('CREATE TEMPORARY TABLE TEMP_QUERY ENGINE=MEMORY SELECT * FROM '..informations.type..' WHERE entry = '..informations.digits..';')
 			WorldDBQuery('UPDATE TEMP_QUERY SET entry=(SELECT MAX(entry)+1 FROM '..informations.type..');');
 			WorldDBQuery('INSERT INTO '..informations.type..' SELECT * FROM TEMP_QUERY;');
+			if informations.type=='creature_template' then
+				WorldDBQuery('INSERT INTO creature_template_model SELECT (SELECT MAX(entry) FROM creature_template), Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild FROM creature_template_model WHERE CreatureID = '..informations.digits..';');
+			end
 			WorldDBQuery('DROP TABLE TEMP_QUERY;');
 
 			informations.result = CheatCommands.Config.color5..WorldDBQuery('SELECT MAX(entry) FROM '..informations.type..';'):GetUInt32(0);
@@ -147,14 +150,15 @@ function CheatCommands.getModel(informations)
 			informations.type='item_template';
 			informations.column='displayid';
 		elseif informations.type==2 then 
-			informations.type='creature_template';
-			informations.column='modelid1';
+			informations.type='creature_template_model';
+			informations.column='CreatureDisplayID';
+			informations.key='CreatureID';
 		elseif informations.type==3 then 
 			informations.type='gameobject_template';
 			informations.column='displayid';
 		end
 
-		local getModel = WorldDBQuery('SELECT '..informations.column..' FROM '..informations.type.. ' where entry='..informations.digits..';');
+		local getModel = WorldDBQuery('SELECT '..informations.column..' FROM '..informations.type.. ' where '..(informations.key or 'entry')..'='..informations.digits..';');
 
 		if(getModel)then
 			informations.result = CheatCommands.Config.color5..getModel:GetUInt32(0);

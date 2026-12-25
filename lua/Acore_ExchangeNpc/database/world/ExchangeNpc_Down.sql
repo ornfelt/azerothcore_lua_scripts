@@ -1,4 +1,5 @@
-DELETE FROM `creature_template` WHERE `entry` IN (1116001,1116002);
+DELETE FROM `creature_template` WHERE `entry` IN (1116001,1116002,1116003);
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (1116001,1116002,1116003);
 DELETE FROM `npc_text` WHERE `ID` IN (92101,92102,92103,92104);
 DELETE FROM `npc_vendor` WHERE (`entry` = 1116001);
 DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId` = 23) AND (`SourceGroup` = 1116001) AND (`SourceId` = 0) AND (`ElseGroup` = 0) AND (`ConditionTypeOrReference` = 15) AND (`ConditionTarget` = 0)  AND (`ConditionValue2` = 0) AND (`ConditionValue3` = 0);

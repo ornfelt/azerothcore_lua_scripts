@@ -15,28 +15,28 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 -- Dumping data for table acore_world.playercreateinfo_item: ~21 rows (approximately)
-INSERT IGNORE INTO `playercreateinfo_item` (`race`, `class`, `itemid`, `amount`, `Note`) VALUES
-	(0, 6, 40582, -1, '[TDB PH] - unsused Scourgestone'),
-	(2, 8, 56, 1, 'Mage Robes'),
-	(2, 8, 1395, 1, 'Mage Pants'),
-	(2, 8, 20895, 1, 'Mage Boots'),
-	(2, 8, 20978, 1, 'Mage Staff'),
-	(3, 8, 56, 1, 'Mage Robes'),
-	(3, 8, 1395, 1, 'Mage Pants'),
-	(3, 8, 20895, 1, 'Mage Boots'),
-	(3, 8, 20978, 1, 'Mage Staff'),
-	(4, 8, 56, 1, 'Mage Robes'),
-	(4, 8, 1395, 1, 'Mage Pants'),
-	(4, 8, 20895, 1, 'Mage Boots'),
-	(4, 8, 20978, 1, 'Mage Staff'),
-	(6, 8, 56, 1, 'Mage Robes'),
-	(6, 8, 1395, 1, 'Mage Pants'),
-	(6, 8, 20895, 1, 'Mage Boots'),
-	(6, 8, 20978, 1, 'Mage Staff'),
-	(8, 8, 56, 1, 'Mage Robes'),
-	(8, 8, 1395, 1, 'Mage Pants'),
-	(8, 8, 20895, 1, 'Mage Boots'),
-	(8, 8, 20978, 1, 'Mage Staff');
+INSERT IGNORE INTO `playercreateinfo_item` (`raceMask`, `classMask`, `itemid`, `amount`, `Note`) VALUES
+	(0, 32, 40582, -1, '[TDB PH] - unsused Scourgestone'),
+	(2, 128, 56, 1, 'Mage Robes'),
+	(2, 128, 1395, 1, 'Mage Pants'),
+	(2, 128, 20895, 1, 'Mage Boots'),
+	(2, 128, 20978, 1, 'Mage Staff'),
+	(4, 128, 56, 1, 'Mage Robes'),
+	(4, 128, 1395, 1, 'Mage Pants'),
+	(4, 128, 20895, 1, 'Mage Boots'),
+	(4, 128, 20978, 1, 'Mage Staff'),
+	(8, 128, 56, 1, 'Mage Robes'),
+	(8, 128, 1395, 1, 'Mage Pants'),
+	(8, 128, 20895, 1, 'Mage Boots'),
+	(8, 128, 20978, 1, 'Mage Staff'),
+	(32, 128, 56, 1, 'Mage Robes'),
+	(32, 128, 1395, 1, 'Mage Pants'),
+	(32, 128, 20895, 1, 'Mage Boots'),
+	(32, 128, 20978, 1, 'Mage Staff'),
+	(128, 128, 56, 1, 'Mage Robes'),
+	(128, 128, 1395, 1, 'Mage Pants'),
+	(128, 128, 20895, 1, 'Mage Boots'),
+	(128, 128, 20978, 1, 'Mage Staff');
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
