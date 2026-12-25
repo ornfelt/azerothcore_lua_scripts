@@ -4,7 +4,8 @@ The dirs `lua`, `sql`, `c++`, `js` and `other` are copies of other repos. Copyin
 overwrites the fixes made here, mostly SQL for the latest AzerothCore. These patches put the
 fixes back, one patch per repo.
 
-Run this from the root of the repo after the copies are updated:
+`run_all.sh` and `run_all.ps1`, which update the copies, do this as their last step. By hand, run
+this from the root of the repo:
 
 ```
 ./patches/apply_patches.sh        # Linux

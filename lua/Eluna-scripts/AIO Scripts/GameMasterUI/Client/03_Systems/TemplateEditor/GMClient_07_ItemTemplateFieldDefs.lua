@@ -138,9 +138,8 @@ ItemTemplateFieldDefs.FIELDS = {
         { key = "stat_value10", label = "Stat 10 Value:", type = "number", min = -32768, max = 32767, defaultValue = 0, tooltip = "Tenth stat value" },
         
         -- ARMOR & BLOCK VALUES
-        { key = "armor", label = "Armor:", type = "number", min = 0, max = 65535, defaultValue = 0, tooltip = "Armor value for armor items", pair = "StatsCount" },
+        { key = "armor", label = "Armor:", type = "number", min = 0, max = 65535, defaultValue = 0, tooltip = "Armor value for armor items", pair = "_empty" },
         { key = "block", label = "Block Value:", type = "number", min = 0, max = 65535, defaultValue = 0, tooltip = "Block value for shields", pair = "_empty", groupEnd = true },
-        { key = "StatsCount", label = "Stats Count:", type = "number", min = 0, max = 10, defaultValue = 0, tooltip = "Number of stats this item has" },
         
         -- RESISTANCES: Left = Holy/Fire/Nature, Right = Frost/Shadow/Arcane
         { key = "holy_res", label = "Holy Resistance:", type = "number", min = 0, max = 255, defaultValue = 0, tooltip = "Holy resistance value", pair = "frost_res" },

@@ -218,7 +218,7 @@ function CreatureTemplateEditor.Save()
     for key, value in pairs(CreatureTemplateEditor.editedData or {}) do
         -- Skip the entry field - it should never be part of changes
         if key ~= "entry" then
-            if CreatureTemplateEditor.isDuplicate or CreatureTemplateEditor.originalData[key] ~= value then
+            if CreatureTemplateEditor.originalData[key] ~= value then
                 dataToSend.changes[key] = value
             end
         end

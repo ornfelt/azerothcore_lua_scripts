@@ -41,7 +41,7 @@ index 21b0c5b44dd3ef483f514a7d5fba3b5f1cdf2018..51d6f9ac3c9fb385a27c31e4ce2ac145
 +INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
 +(4000005, 200005, 571, 0, 0, 1, 1, 0, 5791.41, 434.75, 658.783, 0.578921, 300, 0, 0, 27890000, 0, 0, 0, 0, 0, '', 0, 0, 'Npc de Skills 400');
 diff --git a/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql b/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
-index 2db28fb77066dda47fbe73deee9a91838cda11e3..96147f2c79f58c6e03b3fc044597cac185e9812f 100644
+index 2db28fb77066dda47fbe73deee9a91838cda11e3..1052ffc3e7afb1716cf507451becddee12119c00 100644
 --- a/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
 +++ b/lua/wow-lua-scripts/quest-complete-dk/sql/npc_misiones_dk.sql
 @@ -1,11 +1,11 @@
@@ -58,9 +58,9 @@ index 2db28fb77066dda47fbe73deee9a91838cda11e3..96147f2c79f58c6e03b3fc044597cac1
 -DELETE FROM `creature` WHERE `id1`=200000 AND `guid`=4000000;
 -INSERT INTO `creature` (`guid`, `id1`, `id2`, `id3`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
 -(4000000, 200000, 0, 0, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
-+DELETE FROM `creature` WHERE `id`=200000 AND `guid`=4000000;
++DELETE FROM `creature` WHERE `id`=200000 AND `guid` IN (4000000, 4100000);
 +INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
-+(4000000, 200000, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
++(4100000, 200000, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
 diff --git a/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql b/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql
 index d96ff980398c14e44029a40568a5341496a275e4..a76bddd20f29bd4ba0babc4d7f2fff779309c0f5 100644
 --- a/lua/wow-lua-scripts/quest-reputacion/sql/npc_misiones_rasganorte.sql

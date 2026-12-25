@@ -17,6 +17,12 @@ local ItemTemplateHandlers = {}
 -- Module dependencies (will be injected)
 local Config, Utils, DatabaseHelper, TemplateValidation
 
+-- Runs a query and hands the result to the callback. Not async: the callbacks use the player,
+-- and Eluna doesn't keep that object valid until a later callback.
+local function ExecuteWorldQuery(query, callback)
+    callback(WorldDBQuery(query))
+end
+
 -- =====================================================
 -- Module Initialization
 -- =====================================================
@@ -46,13 +52,14 @@ function ItemTemplateHandlers.getItemTemplateData(player, entry)
         return
     end
 
+    -- StatsCount is no longer a column. The 0 in its place keeps the column numbers below.
     local itemTemplateQuery = string.format([[
         SELECT
             entry, class, subclass, SoundOverrideSubclass, name, displayid, Quality, Flags, FlagsExtra,
             BuyCount, BuyPrice, SellPrice, InventoryType, AllowableClass, AllowableRace,
             ItemLevel, RequiredLevel, RequiredSkill, RequiredSkillRank, requiredspell,
             requiredhonorrank, RequiredCityRank, RequiredReputationFaction, RequiredReputationRank,
-            maxcount, stackable, ContainerSlots, StatsCount, stat_type1, stat_value1, stat_type2, stat_value2,
+            maxcount, stackable, ContainerSlots, 0, stat_type1, stat_value1, stat_type2, stat_value2,
             stat_type3, stat_value3, stat_type4, stat_value4, stat_type5, stat_value5,
             stat_type6, stat_value6, stat_type7, stat_value7, stat_type8, stat_value8,
             stat_type9, stat_value9, stat_type10, stat_value10, dmg_min1, dmg_max1, dmg_type1,
@@ -122,7 +129,6 @@ function ItemTemplateHandlers.getItemTemplateData(player, entry)
         maxcount = itemQuery:GetUInt32(24),
         stackable = itemQuery:GetUInt32(25),
         ContainerSlots = itemQuery:GetUInt32(26),
-        StatsCount = itemQuery:GetUInt32(27),
 
         -- Stats
         stat_type1 = itemQuery:GetUInt32(28),
@@ -165,35 +171,35 @@ function ItemTemplateHandlers.getItemTemplateData(player, entry)
         RangedModRange = itemQuery:GetFloat(63),
 
         -- Spells
-        spellid_1 = itemQuery:GetUInt32(64),
+        spellid_1 = itemQuery:GetInt32(64),
         spelltrigger_1 = itemQuery:GetUInt32(65),
         spellcharges_1 = itemQuery:GetInt32(66),
         spellppmRate_1 = itemQuery:GetFloat(67),
         spellcooldown_1 = itemQuery:GetInt32(68),
         spellcategory_1 = itemQuery:GetUInt32(69),
         spellcategorycooldown_1 = itemQuery:GetInt32(70),
-        spellid_2 = itemQuery:GetUInt32(71),
+        spellid_2 = itemQuery:GetInt32(71),
         spelltrigger_2 = itemQuery:GetUInt32(72),
         spellcharges_2 = itemQuery:GetInt32(73),
         spellppmRate_2 = itemQuery:GetFloat(74),
         spellcooldown_2 = itemQuery:GetInt32(75),
         spellcategory_2 = itemQuery:GetUInt32(76),
         spellcategorycooldown_2 = itemQuery:GetInt32(77),
-        spellid_3 = itemQuery:GetUInt32(78),
+        spellid_3 = itemQuery:GetInt32(78),
         spelltrigger_3 = itemQuery:GetUInt32(79),
         spellcharges_3 = itemQuery:GetInt32(80),
         spellppmRate_3 = itemQuery:GetFloat(81),
         spellcooldown_3 = itemQuery:GetInt32(82),
         spellcategory_3 = itemQuery:GetUInt32(83),
         spellcategorycooldown_3 = itemQuery:GetInt32(84),
-        spellid_4 = itemQuery:GetUInt32(85),
+        spellid_4 = itemQuery:GetInt32(85),
         spelltrigger_4 = itemQuery:GetUInt32(86),
         spellcharges_4 = itemQuery:GetInt32(87),
         spellppmRate_4 = itemQuery:GetFloat(88),
         spellcooldown_4 = itemQuery:GetInt32(89),
         spellcategory_4 = itemQuery:GetUInt32(90),
         spellcategorycooldown_4 = itemQuery:GetInt32(91),
-        spellid_5 = itemQuery:GetUInt32(92),
+        spellid_5 = itemQuery:GetInt32(92),
         spelltrigger_5 = itemQuery:GetUInt32(93),
         spellcharges_5 = itemQuery:GetInt32(94),
         spellppmRate_5 = itemQuery:GetFloat(95),
@@ -211,7 +217,7 @@ function ItemTemplateHandlers.getItemTemplateData(player, entry)
         lockid = itemQuery:GetUInt32(105),
         Material = itemQuery:GetInt32(106),
         sheath = itemQuery:GetUInt32(107),
-        RandomProperty = itemQuery:GetUInt32(108),
+        RandomProperty = itemQuery:GetInt32(108),
         RandomSuffix = itemQuery:GetUInt32(109),
         block = itemQuery:GetUInt32(110),
         itemset = itemQuery:GetUInt32(111),
@@ -239,7 +245,7 @@ function ItemTemplateHandlers.getItemTemplateData(player, entry)
         minMoneyLoot = itemQuery:GetUInt32(133),
         maxMoneyLoot = itemQuery:GetUInt32(134),
         flagsCustom = itemQuery:GetUInt32(135),
-        VerifiedBuild = itemQuery:GetUInt32(136),
+        VerifiedBuild = itemQuery:GetInt32(136),
         ScalingStatDistribution = itemQuery:GetUInt32(137),
         ScalingStatValue = itemQuery:GetUInt32(138)
         }
@@ -375,13 +381,7 @@ function ItemTemplateHandlers.saveItemTemplate(player, requestData)
             -- Add all valid data fields
             for key, value in pairs(validData) do
                 table.insert(fieldNames, "`" .. key .. "`")
-                if type(value) == "string" then
-                    table.insert(fieldValues, "'" .. value:gsub("'", "''") .. "'")
-                elseif value == nil then
-                    table.insert(fieldValues, "NULL")
-                else
-                    table.insert(fieldValues, tostring(value))
-                end
+                table.insert(fieldValues, DatabaseHelper.QuoteValue(value))
             end
 
             -- Insert new entry
@@ -396,7 +396,7 @@ function ItemTemplateHandlers.saveItemTemplate(player, requestData)
             end
 
             -- Execute query - don't check return value as it's unreliable
-            WorldDBExecute(query)
+            WorldDBQuery(query)
         else
             -- Build UPDATE query with proper field=value pairs
             local updatePairs = {}
@@ -404,24 +404,7 @@ function ItemTemplateHandlers.saveItemTemplate(player, requestData)
 
             for key, value in pairs(validData) do
                 if key ~= "entry" then  -- Skip entry field for updates
-                    local pair
-                    if type(value) == "string" then
-                        -- Escape single quotes in strings
-                        local escapedValue = value:gsub("'", "''")
-                        pair = string.format("`%s` = '%s'", key, escapedValue)
-                    elseif value == nil then
-                        pair = string.format("`%s` = NULL", key)
-                    elseif type(value) == "number" then
-                        -- Handle decimal fields properly
-                        local fieldDef = ITEM_TEMPLATE_FIELDS and ITEM_TEMPLATE_FIELDS[key]
-                        if fieldDef and fieldDef.type == "decimal" then
-                            pair = string.format("`%s` = %.4f", key, tonumber(value))
-                        else
-                            pair = string.format("`%s` = %d", key, tonumber(value))
-                        end
-                    else
-                        pair = string.format("`%s` = %s", key, tostring(value))
-                    end
+                    local pair = string.format("`%s` = %s", key, DatabaseHelper.QuoteValue(value))
                     table.insert(updatePairs, pair)
                     fieldCount = fieldCount + 1
                 end
@@ -444,7 +427,7 @@ function ItemTemplateHandlers.saveItemTemplate(player, requestData)
             end
 
             -- Execute query - don't check return value as it's unreliable
-            WorldDBExecute(query)
+            WorldDBQuery(query)
         end
 
         -- Always send success response - database will throw error if it actually fails
@@ -474,7 +457,7 @@ function ItemTemplateHandlers.saveItemTemplate(player, requestData)
                 print(string.format("[ItemTemplateHandlers] Next available entry ID: %d", nextEntry))
             end
 
-            proceedWithSave(nextEntry)
+            proceedWithSave(customEntry and entry or nextEntry)
         end)
     else
         -- Check if entry exists for updates
@@ -526,29 +509,17 @@ function ItemTemplateHandlers.deleteItemTemplate(player, entry)
             print(string.format("[ItemTemplateHandlers] Executing DELETE query: %s", deleteQuery))
         end
 
-        local success = WorldDBExecute(deleteQuery)
+        WorldDBQuery(deleteQuery)
 
-        if success then
-            local message = string.format("Item template '%s' (ID: %d) deleted successfully!", itemName, entry)
-            AIO.Handle(player, "ItemTemplateEditor", "HandleItemTemplateDeleted", true, message)
+        local message = string.format("Item template '%s' (ID: %d) deleted successfully!", itemName, entry)
+        AIO.Handle(player, "ItemTemplateEditor", "HandleItemTemplateDeleted", true, message)
 
-            if Config.debug then
-                print(string.format("[ItemTemplateHandlers] %s", message))
-            end
+        if Config.debug then
+            print(string.format("[ItemTemplateHandlers] %s", message))
+        end
 
-            if Utils and Utils.sendMessage then
-                Utils.sendMessage(player, "success", message)
-            end
-        else
-            local errorMsg = "Failed to delete item template from database"
-            if Config.debug then
-                print(string.format("[ItemTemplateHandlers] ERROR: %s", errorMsg))
-            end
-
-            AIO.Handle(player, "ItemTemplateEditor", "HandleItemTemplateDeleted", false, errorMsg)
-            if Utils and Utils.sendMessage then
-                Utils.sendMessage(player, "error", errorMsg)
-            end
+        if Utils and Utils.sendMessage then
+            Utils.sendMessage(player, "success", message)
         end
     end)
 end
@@ -631,7 +602,6 @@ function ItemTemplateHandlers.createBlankItemTemplate(player)
             maxcount = 0,
             stackable = 1,
             ContainerSlots = 0,
-            StatsCount = 0,
             bonding = 0,
             class = 0,
             subclass = 0,

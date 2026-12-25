@@ -97,8 +97,15 @@ local CREATURE_TEMPLATE_FIELDS = {
     RegenHealth = { type = "number", min = 0, max = 255 },
 
     -- Immunity fields
-    mechanic_immune_mask = { type = "number", min = 0 },
-    spell_school_immune_mask = { type = "number", min = 0 },
+    CreatureImmunitiesId = { type = "number", min = -2147483648, max = 2147483647 },
+
+    -- Resistance fields (creature_template_resistance)
+    resistance1 = { type = "number", min = -32768, max = 32767 },
+    resistance2 = { type = "number", min = -32768, max = 32767 },
+    resistance3 = { type = "number", min = -32768, max = 32767 },
+    resistance4 = { type = "number", min = -32768, max = 32767 },
+    resistance5 = { type = "number", min = -32768, max = 32767 },
+    resistance6 = { type = "number", min = -32768, max = 32767 },
 
     -- Script fields
     AIName = { type = "string", max_length = 64, nullable = true },
@@ -109,11 +116,9 @@ local CREATURE_TEMPLATE_FIELDS = {
     AnimTier = { type = "number", min = 0, max = 255 },
     VisFlags = { type = "number", min = 0, max = 255 },
     SheathState = { type = "number", min = 0, max = 255 },
-    PvPFlags = { type = "number", min = 0, max = 255 },
     emote = { type = "number", min = 0 },
     visibilityDistanceType = { type = "number", min = 0, max = 255 },
     mount = { type = "number", min = 0 },
-    MountCreatureID = { type = "number", min = 0 },
     path_id = { type = "number", min = 0 },
     auras = { type = "string", max_length = 255, nullable = true },
 }
@@ -126,14 +131,21 @@ local GAMEOBJECT_TEMPLATE_FIELDS = {
     -- Basic fields
     name = { type = "string", max_length = 100 },
     type = { type = "number", min = 0, max = 255 },
-    displayid = { type = "number", min = 0 },
+    displayId = { type = "number", min = 0 },
     IconName = { type = "string", max_length = 100, nullable = true },
     castBarCaption = { type = "string", max_length = 100, nullable = true },
     unk1 = { type = "string", max_length = 100, nullable = true },
     faction = { type = "number", min = 0, max = 65535 },
     flags = { type = "number", min = 0 },
-    ExtraFlags = { type = "number", min = 0 },
     size = { type = "decimal", min = 0.1, max = 50 },
+
+    -- Addon fields (gameobject_template_addon)
+    mingold = { type = "number", min = 0 },
+    maxgold = { type = "number", min = 0 },
+    artkit0 = { type = "number", min = -2147483648, max = 2147483647 },
+    artkit1 = { type = "number", min = -2147483648, max = 2147483647 },
+    artkit2 = { type = "number", min = -2147483648, max = 2147483647 },
+    artkit3 = { type = "number", min = -2147483648, max = 2147483647 },
 
     -- Data fields (0-23) — column names are capitalized in gameobject_template
     Data0 = { type = "number", min = -2147483648, max = 2147483647 },
@@ -183,7 +195,7 @@ local ITEM_TEMPLATE_FIELDS = {
     InventoryType = { type = "number", min = 0, max = 255 },
     AllowableClass = { type = "number", min = -1 },
     AllowableRace = { type = "number", min = -1 },
-    ItemLevel = { type = "number", min = 1, max = 1000 },
+    ItemLevel = { type = "number", min = 0, max = 65535 },
     RequiredLevel = { type = "number", min = 0, max = 255 },
     RequiredSkill = { type = "number", min = 0 },
     RequiredSkillRank = { type = "number", min = 0 },
@@ -192,8 +204,8 @@ local ITEM_TEMPLATE_FIELDS = {
     RequiredCityRank = { type = "number", min = 0 },
     RequiredReputationFaction = { type = "number", min = 0 },
     RequiredReputationRank = { type = "number", min = 0 },
-    maxcount = { type = "number", min = 0, max = 255 },
-    stackable = { type = "number", min = 1, max = 255 },
+    maxcount = { type = "number", min = 0, max = 2147483647 },
+    stackable = { type = "number", min = 1, max = 2147483647 },
     ContainerSlots = { type = "number", min = 0, max = 255 },
     class = { type = "number", min = 0, max = 255 },
     subclass = { type = "number", min = 0, max = 255 },
@@ -249,7 +261,7 @@ local ITEM_TEMPLATE_FIELDS = {
     lockid = { type = "number", min = 0 },
     Material = { type = "number", min = -128, max = 127 },
     sheath = { type = "number", min = 0, max = 255 },
-    RandomProperty = { type = "number", min = 0 },
+    RandomProperty = { type = "number", min = -1 },
     RandomSuffix = { type = "number", min = 0 },
     block = { type = "number", min = 0 },
     itemset = { type = "number", min = 0 },
@@ -261,7 +273,39 @@ local ITEM_TEMPLATE_FIELDS = {
     duration = { type = "number", min = 0 },
     ItemLimitCategory = { type = "number", min = 0 },
     HolidayId = { type = "number", min = 0 },
+    SoundOverrideSubclass = { type = "number", min = -1, max = 127 },
+    BuyCount = { type = "number", min = 1, max = 255 },
+    ScalingStatDistribution = { type = "number", min = 0, max = 32767 },
+    ScalingStatValue = { type = "number", min = 0 },
+    ArmorDamageModifier = { type = "decimal" },
+    socketBonus = { type = "number", min = 0 },
+    GemProperties = { type = "number", min = 0 },
+    RequiredDisenchantSkill = { type = "number", min = -1, max = 32767 },
+    DisenchantID = { type = "number", min = 0 },
+    FoodType = { type = "number", min = 0, max = 255 },
+    minMoneyLoot = { type = "number", min = 0 },
+    maxMoneyLoot = { type = "number", min = 0 },
+    flagsCustom = { type = "number", min = 0 },
+    ScriptName = { type = "string", max_length = 64, nullable = true },
+    VerifiedBuild = { type = "number" },
 }
+
+-- Spells (1-5)
+for i = 1, 5 do
+    ITEM_TEMPLATE_FIELDS["spellid_" .. i] = { type = "number", min = -1 }
+    ITEM_TEMPLATE_FIELDS["spelltrigger_" .. i] = { type = "number", min = 0, max = 255 }
+    ITEM_TEMPLATE_FIELDS["spellcharges_" .. i] = { type = "number", min = -32768, max = 32767 }
+    ITEM_TEMPLATE_FIELDS["spellppmRate_" .. i] = { type = "decimal" }
+    ITEM_TEMPLATE_FIELDS["spellcooldown_" .. i] = { type = "number", min = -2147483648, max = 2147483647 }
+    ITEM_TEMPLATE_FIELDS["spellcategory_" .. i] = { type = "number", min = 0, max = 65535 }
+    ITEM_TEMPLATE_FIELDS["spellcategorycooldown_" .. i] = { type = "number", min = -2147483648, max = 2147483647 }
+end
+
+-- Sockets (1-3)
+for i = 1, 3 do
+    ITEM_TEMPLATE_FIELDS["socketColor_" .. i] = { type = "number", min = 0, max = 127 }
+    ITEM_TEMPLATE_FIELDS["socketContent_" .. i] = { type = "number", min = 0 }
+end
 
 -- =====================================================
 -- Core Validation Functions

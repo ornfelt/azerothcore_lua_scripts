@@ -70,7 +70,6 @@ function GameObjectTemplateHandlers.getGameObjectTemplateData(player, entry)
         -- Script field defaults
         AIName = "",
         ScriptName = "",
-        StringId = "",
         -- Addon field defaults
         faction = 0,
         flags = 0,
@@ -88,7 +87,7 @@ function GameObjectTemplateHandlers.getGameObjectTemplateData(player, entry)
             Data0, Data1, Data2, Data3, Data4, Data5, Data6, Data7,
             Data8, Data9, Data10, Data11, Data12, Data13, Data14, Data15,
             Data16, Data17, Data18, Data19, Data20, Data21, Data22, Data23,
-            AIName, ScriptName, StringId
+            AIName, ScriptName
         FROM gameobject_template
         WHERE entry = %d
     ]], entry))
@@ -100,7 +99,6 @@ function GameObjectTemplateHandlers.getGameObjectTemplateData(player, entry)
         end
         data.AIName = fullQuery:GetString(24) or ""
         data.ScriptName = fullQuery:GetString(25) or ""
-        data.StringId = fullQuery:GetString(26) or ""
     end
 
     -- Query addon data from gameobject_template_addon
@@ -167,26 +165,9 @@ function GameObjectTemplateHandlers.updateGameObjectTemplate(player, data)
                 return
             end
 
-            -- Update the entry ID
-            WorldDBExecute(string.format(
-                "UPDATE gameobject_template SET entry = %d WHERE entry = %d",
-                newEntry, entry
-            ))
-
-            -- Update related tables
-            pcall(function()
-                -- Update gameobject_template_addon
-                WorldDBExecute(string.format(
-                    "UPDATE gameobject_template_addon SET entry = %d WHERE entry = %d",
-                    newEntry, entry
-                ))
-
-                -- Update spawned gameobjects
-                WorldDBExecute(string.format(
-                    "UPDATE gameobject SET id = %d WHERE id = %d",
-                    newEntry, entry
-                ))
-            end)
+            -- Update the entry ID, also in the addon table and the spawned gameobjects
+            DatabaseHelper.ChangeTemplateEntry(DatabaseHelper.GAMEOBJECT_TEMPLATE_TABLES, newEntry, entry)
+            WorldDBQuery(string.format("UPDATE gameobject SET id = %d WHERE id = %d", newEntry, entry))
 
             -- Update entry for further processing
             entry = newEntry
@@ -225,95 +206,29 @@ function GameObjectTemplateHandlers.updateGameObjectTemplate(player, data)
             end
         end
 
-        local success = false
-
         -- Update gameobject_template
         if next(templateChanges) then
             local setParts = {}
             for fieldName, value in pairs(templateChanges) do
-                if type(value) == "string" then
-                    table.insert(setParts, string.format("`%s` = '%s'", fieldName, Utils.escapeString(value)))
-                else
-                    table.insert(setParts, string.format("`%s` = %s", fieldName, tostring(value)))
-                end
+                table.insert(setParts, string.format("`%s` = %s", fieldName, DatabaseHelper.QuoteValue(value)))
             end
 
-            local updateQuery = string.format(
+            WorldDBQuery(string.format(
                 "UPDATE gameobject_template SET %s WHERE entry = %d",
                 table.concat(setParts, ", "), entry
-            )
-
-            WorldDBExecute(updateQuery)
-            success = true
+            ))
         end
 
         -- Update gameobject_template_addon
         if next(addonChanges) then
-            -- Check if addon entry exists
-            local addonExists = WorldDBQuery(string.format(
-                "SELECT entry FROM gameobject_template_addon WHERE entry = %d",
-                entry
-            ))
-
-            if addonExists then
-                -- Update existing addon record
-                local setParts = {}
-                for fieldName, value in pairs(addonChanges) do
-                    if type(value) == "string" then
-                        table.insert(setParts, string.format("`%s` = '%s'", fieldName, Utils.escapeString(value)))
-                    else
-                        table.insert(setParts, string.format("`%s` = %s", fieldName, tostring(value)))
-                    end
-                end
-
-                local updateQuery = string.format(
-                    "UPDATE gameobject_template_addon SET %s WHERE entry = %d",
-                    table.concat(setParts, ", "), entry
-                )
-
-                WorldDBExecute(updateQuery)
-                success = true
-            else
-                -- Create new addon record with default values
-                local defaultAddon = {
-                    entry = entry,
-                    faction = 0,
-                    flags = 0,
-                    mingold = 0,
-                    maxgold = 0,
-                    artkit0 = 0,
-                    artkit1 = 0,
-                    artkit2 = 0,
-                    artkit3 = 0,
-                }
-
-                -- Apply changes to defaults
-                for fieldName, value in pairs(addonChanges) do
-                    defaultAddon[fieldName] = value
-                end
-
-                local insertQuery = string.format([[
-                    INSERT INTO gameobject_template_addon
-                    (entry, faction, flags, mingold, maxgold, artkit0, artkit1, artkit2, artkit3)
-                    VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d)
-                ]],
-                    defaultAddon.entry, defaultAddon.faction, defaultAddon.flags,
-                    defaultAddon.mingold, defaultAddon.maxgold, defaultAddon.artkit0,
-                    defaultAddon.artkit1, defaultAddon.artkit2, defaultAddon.artkit3
-                )
-
-                WorldDBExecute(insertQuery)
-                success = true
-            end
+            DatabaseHelper.UpsertTemplateRow("gameobject_template_addon", "entry", entry, addonChanges)
         end
 
-        if success then
-            Utils.sendMessage(player, "success",
-                string.format("Successfully updated gameobject template %d", entry))
+        Utils.sendMessage(player, "success",
+            string.format("Successfully updated gameobject template %d", entry))
 
-            -- Send updated data back to client
-            GameObjectTemplateHandlers.getGameObjectTemplateData(player, entry)
-        end
+        -- Send updated data back to client
+        GameObjectTemplateHandlers.getGameObjectTemplateData(player, entry)
     else
         Utils.sendMessage(player, "info", "No changes to save")
     end
@@ -325,12 +240,12 @@ end
 
 -- Duplicate GameObject with template
 function GameObjectTemplateHandlers.duplicateGameObjectWithTemplate(player, data)
-    if not data or not data.sourceEntry then
+    if not data or not data.entry then
         Utils.sendMessage(player, "error", "Invalid duplication data")
         return
     end
 
-    local sourceEntry = tonumber(data.sourceEntry)
+    local sourceEntry = tonumber(data.entry)
     if not sourceEntry or sourceEntry <= 0 then
         Utils.sendMessage(player, "error", "Invalid source gameobject entry")
         return
@@ -342,8 +257,14 @@ function GameObjectTemplateHandlers.duplicateGameObjectWithTemplate(player, data
         return
     end
 
-    -- Find next available entry
-    local newEntry = GameObjectTemplateHandlers.getNextAvailableGameObjectEntry()
+    -- Use the custom entry if one is given, or find the next available one
+    local newEntry = tonumber(data.customEntry)
+    if newEntry and WorldDBQuery(string.format("SELECT entry FROM gameobject_template WHERE entry = %d", newEntry)) then
+        Utils.sendMessage(player, "error",
+            string.format("Entry ID %d already exists. Please choose a different ID.", newEntry))
+        return
+    end
+    newEntry = newEntry or GameObjectTemplateHandlers.getNextAvailableGameObjectEntry()
     if not newEntry then
         Utils.sendMessage(player, "error", "Could not find available entry ID")
         return
@@ -360,37 +281,8 @@ function GameObjectTemplateHandlers.duplicateGameObjectWithTemplate(player, data
         return
     end
 
-    -- Clone the gameobject template
-    local cloneQuery = string.format([[
-        INSERT INTO gameobject_template SELECT
-        %d, name, type, displayId, size, Data0, Data1, Data2, Data3, Data4, Data5,
-        Data6, Data7, Data8, Data9, Data10, Data11, Data12, Data13, Data14, Data15,
-        Data16, Data17, Data18, Data19, Data20, Data21, Data22, Data23,
-        IconName, castBarCaption, unk1, AIName, ScriptName, StringId
-        FROM gameobject_template WHERE entry = %d
-    ]], newEntry, sourceEntry)
-
-    local success = WorldDBExecute(cloneQuery)
-    if not success then
-        Utils.sendMessage(player, "error", "Failed to clone gameobject template")
-        return
-    end
-
-    -- Clone addon data if it exists
-    local addonQuery = WorldDBQuery(string.format(
-        "SELECT * FROM gameobject_template_addon WHERE entry = %d",
-        sourceEntry
-    ))
-
-    if addonQuery then
-        local cloneAddonQuery = string.format([[
-            INSERT INTO gameobject_template_addon SELECT
-            %d, faction, flags, mingold, maxgold, artkit0, artkit1, artkit2, artkit3
-            FROM gameobject_template_addon WHERE entry = %d
-        ]], newEntry, sourceEntry)
-
-        WorldDBExecute(cloneAddonQuery)
-    end
+    -- Clone the gameobject template and its addon row
+    DatabaseHelper.CloneTemplate(DatabaseHelper.GAMEOBJECT_TEMPLATE_TABLES, newEntry, sourceEntry)
 
     -- Apply any changes from the data
     if data.changes and next(data.changes) then
@@ -431,7 +323,7 @@ function GameObjectTemplateHandlers.getNextAvailableGameObjectEntry(player)
         local existsQuery = WorldDBQuery("SELECT entry FROM gameobject_template WHERE entry = " .. i)
         if not existsQuery then
             if player then
-                AIO.Handle(player, "GameObjectTemplateEditor", "ReceiveNextEntry", i)
+                AIO.Handle(player, "GameObjectTemplateEditor", "ReceiveNextAvailableEntry", i)
             end
             return i
         end
@@ -464,24 +356,20 @@ function GameObjectTemplateHandlers.createBlankGameObjectTemplate(player)
         (entry, name, type, displayId, size, Data0, Data1, Data2, Data3, Data4, Data5,
          Data6, Data7, Data8, Data9, Data10, Data11, Data12, Data13, Data14, Data15,
          Data16, Data17, Data18, Data19, Data20, Data21, Data22, Data23,
-         IconName, castBarCaption, unk1, AIName, ScriptName, StringId)
+         IconName, castBarCaption, unk1, AIName, ScriptName)
         VALUES
         (%d, 'New GameObject', 0, 0, 1.0, 0, 0, 0, 0, 0, 0,
          0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
          0, 0, 0, 0, 0, 0, 0, 0,
-         '', '', '', '', '', '')
+         '', '', '', '', '')
     ]], newEntry)
 
-    local success = WorldDBExecute(insertQuery)
-    if success then
-        Utils.sendMessage(player, "success",
-            string.format("Created blank gameobject template with entry %d", newEntry))
+    WorldDBQuery(insertQuery)
+    Utils.sendMessage(player, "success",
+        string.format("Created blank gameobject template with entry %d", newEntry))
 
-        -- Send new template data to client
-        GameObjectTemplateHandlers.getGameObjectTemplateData(player, newEntry)
-    else
-        Utils.sendMessage(player, "error", "Failed to create gameobject template")
-    end
+    -- Send new template data to client
+    GameObjectTemplateHandlers.getGameObjectTemplateData(player, newEntry)
 end
 
 return GameObjectTemplateHandlers

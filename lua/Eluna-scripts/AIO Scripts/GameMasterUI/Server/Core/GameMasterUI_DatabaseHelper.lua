@@ -247,6 +247,11 @@ function DatabaseHelper.ColumnExists(tableName, columnName, databaseType)
         return columnExistsCache[cacheKey]
     end
 
+    -- SHOW COLUMNS on a missing table ABORTs the server too
+    if not DatabaseHelper.TableExists(tableName, databaseType) then
+        return false
+    end
+
     local checkQuery = string.format("SHOW COLUMNS FROM %s LIKE '%s'", tableName, columnName)
     local success, result = pcall(function()
         return executeDatabaseFunction(databaseType, true, false, checkQuery)
@@ -780,6 +785,96 @@ function DatabaseHelper.ValidateDatabaseConnections()
     end
 
     return allValid, results, errors
+end
+
+-- =====================================================
+-- Template Writes (world database)
+-- =====================================================
+
+-- These write with WorldDBQuery, which runs at once. WorldDBExecute only queues the query,
+-- so a read right after it still sees the old rows, and it never returns a result.
+
+-- Tables that hold a creature template, and their column with the creature's entry
+DatabaseHelper.CREATURE_TEMPLATE_TABLES = {
+    { name = "creature_template", key = "entry" },
+    { name = "creature_template_addon", key = "entry" },
+    { name = "creature_template_model", key = "CreatureID" },
+    { name = "creature_template_movement", key = "CreatureId" },
+    { name = "creature_template_resistance", key = "CreatureID" },
+    { name = "creature_template_spell", key = "CreatureID" },
+    { name = "creature_equip_template", key = "CreatureID" },
+}
+
+-- The same for a gameobject template
+DatabaseHelper.GAMEOBJECT_TEMPLATE_TABLES = {
+    { name = "gameobject_template", key = "entry" },
+    { name = "gameobject_template_addon", key = "entry" },
+}
+
+-- And for an item template. Not item_enchantment_template: its entry is the item's
+-- RandomProperty or RandomSuffix, which the copy keeps.
+DatabaseHelper.ITEM_TEMPLATE_TABLES = {
+    { name = "item_template", key = "entry" },
+}
+
+-- A value as SQL: numbers as they are, everything else as a quoted string
+function DatabaseHelper.QuoteValue(value)
+    if type(value) == "number" then
+        return tostring(value)
+    end
+    return "'" .. tostring(value):gsub("[\\']", "\\%0") .. "'"
+end
+
+-- Copy a template's rows to a new entry. The columns are read from the database,
+-- so this keeps working when the core adds or removes some.
+function DatabaseHelper.CloneTemplate(tables, newEntry, sourceEntry)
+    for _, tableInfo in ipairs(tables) do
+        if DatabaseHelper.TableExists(tableInfo.name, "world") then
+            local names, values = {}, {}
+            local columns = WorldDBQuery(string.format("SHOW COLUMNS FROM `%s`", tableInfo.name))
+            repeat
+                local name = columns:GetString(0)
+                table.insert(names, "`" .. name .. "`")
+                table.insert(values, name == tableInfo.key and tostring(newEntry) or "`" .. name .. "`")
+            until not columns:NextRow()
+
+            WorldDBQuery(string.format(
+                "INSERT INTO `%s` (%s) SELECT %s FROM `%s` WHERE `%s` = %d",
+                tableInfo.name, table.concat(names, ", "), table.concat(values, ", "),
+                tableInfo.name, tableInfo.key, sourceEntry
+            ))
+        end
+    end
+end
+
+-- Give a template's rows another entry
+function DatabaseHelper.ChangeTemplateEntry(tables, newEntry, oldEntry)
+    for _, tableInfo in ipairs(tables) do
+        if DatabaseHelper.TableExists(tableInfo.name, "world") then
+            WorldDBQuery(string.format(
+                "UPDATE `%s` SET `%s` = %d WHERE `%s` = %d",
+                tableInfo.name, tableInfo.key, newEntry, tableInfo.key, oldEntry
+            ))
+        end
+    end
+end
+
+-- Set columns of a template's row, and add the row if there is none yet.
+-- values: column -> value
+-- updates: column -> SQL to set an existing row to instead of the value (optional)
+function DatabaseHelper.UpsertTemplateRow(tableName, key, entry, values, updates)
+    local names, inserts, sets = { "`" .. key .. "`" }, { tostring(entry) }, {}
+    for column, value in pairs(values) do
+        local quoted = DatabaseHelper.QuoteValue(value)
+        table.insert(names, "`" .. column .. "`")
+        table.insert(inserts, quoted)
+        table.insert(sets, string.format("`%s` = %s", column, updates and updates[column] or quoted))
+    end
+
+    WorldDBQuery(string.format(
+        "INSERT INTO `%s` (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s",
+        tableName, table.concat(names, ", "), table.concat(inserts, ", "), table.concat(sets, ", ")
+    ))
 end
 
 -- =====================================================

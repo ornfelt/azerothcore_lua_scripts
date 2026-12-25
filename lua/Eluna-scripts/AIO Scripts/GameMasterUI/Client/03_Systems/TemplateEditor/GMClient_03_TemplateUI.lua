@@ -349,7 +349,9 @@ function TemplateUI.CreateField(parent, field, CONFIG, onFieldChanged)
                 end
             end)
         else
-            input = CreateStyledEditBox(container, CONFIG.INPUT_WIDTH, true)
+            -- A numeric edit box takes digits only, so no minus sign or decimal point
+            local digitsOnly = field.type == "number" and (field.min or 0) >= 0
+            input = CreateStyledEditBox(container, CONFIG.INPUT_WIDTH, digitsOnly)
             input:SetPoint("LEFT", label, "RIGHT", 10, 0)
             
             local editBox = input.editBox or input

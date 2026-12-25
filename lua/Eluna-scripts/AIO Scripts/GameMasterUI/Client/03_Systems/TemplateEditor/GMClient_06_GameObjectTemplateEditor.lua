@@ -251,7 +251,7 @@ function GameObjectTemplateEditor.Save()
     for key, value in pairs(GameObjectTemplateEditor.editedData or {}) do
         -- Skip the entry field - it should never be part of changes
         if key ~= "entry" then
-            if GameObjectTemplateEditor.isDuplicate or GameObjectTemplateEditor.originalData[key] ~= value then
+            if GameObjectTemplateEditor.originalData[key] ~= value then
                 dataToSend.changes[key] = value
             end
         end

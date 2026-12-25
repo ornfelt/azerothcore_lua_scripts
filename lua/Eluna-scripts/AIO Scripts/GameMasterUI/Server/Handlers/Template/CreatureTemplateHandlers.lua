@@ -16,6 +16,22 @@ local CreatureTemplateHandlers = {}
 -- Module dependencies (will be injected)
 local Config, Utils, DatabaseHelper, TemplateValidation
 
+-- Editor fields that are rows in another table: field -> creature_template_model.Idx
+local MODEL_FIELDS = { modelid1 = 0, modelid2 = 1, modelid3 = 2, modelid4 = 3 }
+
+-- field -> creature_template_resistance.School
+local RESISTANCE_FIELDS = {
+    resistance1 = 1, resistance2 = 2, resistance3 = 3, resistance4 = 4, resistance5 = 5, resistance6 = 6
+}
+
+-- Editor fields that are one byte of a number in creature_template_addon
+local ADDON_BYTE_FIELDS = {
+    StandState = { column = "bytes1", factor = 1 },
+    VisFlags = { column = "bytes1", factor = 0x10000 },
+    AnimTier = { column = "bytes1", factor = 0x1000000 },
+    SheathState = { column = "bytes2", factor = 1 },
+}
+
 -- =====================================================
 -- Module Initialization
 -- =====================================================
@@ -116,8 +132,13 @@ function CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
         VehicleId = 0,
         RacialLeader = 0,
         RegenHealth = 1,
-        mechanic_immune_mask = 0,
-        spell_school_immune_mask = 0,
+        CreatureImmunitiesId = 0,
+        resistance1 = 0,
+        resistance2 = 0,
+        resistance3 = 0,
+        resistance4 = 0,
+        resistance5 = 0,
+        resistance6 = 0,
         AIName = "",
         ScriptName = "",
         -- Addon fields defaults
@@ -125,11 +146,9 @@ function CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
         AnimTier = 0,
         VisFlags = 0,
         SheathState = 1,
-        PvPFlags = 0,
         emote = 0,
         visibilityDistanceType = 0,
         mount = 0,
-        MountCreatureID = 0,
         path_id = 0,
         auras = "",
     }
@@ -138,16 +157,15 @@ function CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
     local fullQuery = WorldDBQuery(string.format([[
         SELECT
             `rank`, family, type, npcflag, unit_flags, unit_flags2, dynamicflags,
-            speed_walk, speed_run, scale, dmgschool, BaseAttackTime, RangeAttackTime,
+            speed_walk, speed_run, dmgschool, BaseAttackTime, RangeAttackTime,
             BaseVariance, RangeVariance, unit_class, type_flags,
             lootid, pickpocketloot, skinloot, mingold, maxgold,
             AIName, MovementType, HoverHeight,
             HealthModifier, ManaModifier, ArmorModifier, DamageModifier, ExperienceModifier,
-            mechanic_immune_mask, spell_school_immune_mask, flags_extra,
+            CreatureImmunitiesId, flags_extra,
             ScriptName, IconName, gossip_menu_id, exp,
             difficulty_entry_1, difficulty_entry_2, difficulty_entry_3,
             KillCredit1, KillCredit2,
-            modelid1, modelid2, modelid3, modelid4,
             PetSpellDataId, VehicleId, RacialLeader, movementId, RegenHealth
         FROM creature_template
         WHERE entry = %d
@@ -164,55 +182,48 @@ function CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
         data.dynamicflags = fullQuery:GetUInt32(6)
         data.speed_walk = fullQuery:GetFloat(7)
         data.speed_run = fullQuery:GetFloat(8)
-        data.scale = fullQuery:GetFloat(9)
-        data.dmgschool = fullQuery:GetInt32(10)
-        data.BaseAttackTime = fullQuery:GetUInt32(11)
-        data.RangeAttackTime = fullQuery:GetUInt32(12)
-        data.BaseVariance = fullQuery:GetFloat(13)
-        data.RangeVariance = fullQuery:GetFloat(14)
-        data.unit_class = fullQuery:GetUInt32(15)
-        data.type_flags = fullQuery:GetUInt32(16)
-        data.lootid = fullQuery:GetUInt32(17)
-        data.pickpocketloot = fullQuery:GetUInt32(18)
-        data.skinloot = fullQuery:GetUInt32(19)
-        data.mingold = fullQuery:GetUInt32(20)
-        data.maxgold = fullQuery:GetUInt32(21)
-        data.AIName = fullQuery:GetString(22) or ""
-        data.MovementType = fullQuery:GetUInt32(23)
-        data.HoverHeight = fullQuery:GetFloat(24)
-        data.HealthModifier = fullQuery:GetFloat(25)
-        data.ManaModifier = fullQuery:GetFloat(26)
-        data.ArmorModifier = fullQuery:GetFloat(27)
-        data.DamageModifier = fullQuery:GetFloat(28)
-        data.ExperienceModifier = fullQuery:GetFloat(29)
-        data.mechanic_immune_mask = fullQuery:GetUInt32(30)
-        data.spell_school_immune_mask = fullQuery:GetUInt32(31)
-        data.flags_extra = fullQuery:GetUInt32(32)
-        data.ScriptName = fullQuery:GetString(33) or ""
-        data.IconName = fullQuery:GetString(34) or ""
-        data.gossip_menu_id = fullQuery:GetUInt32(35)
-        data.exp = fullQuery:GetInt32(36)
-        data.difficulty_entry_1 = fullQuery:GetUInt32(37)
-        data.difficulty_entry_2 = fullQuery:GetUInt32(38)
-        data.difficulty_entry_3 = fullQuery:GetUInt32(39)
-        data.KillCredit1 = fullQuery:GetUInt32(40)
-        data.KillCredit2 = fullQuery:GetUInt32(41)
-        data.modelid1 = fullQuery:GetUInt32(42)
-        data.modelid2 = fullQuery:GetUInt32(43)
-        data.modelid3 = fullQuery:GetUInt32(44)
-        data.modelid4 = fullQuery:GetUInt32(45)
-        data.PetSpellDataId = fullQuery:GetUInt32(46)
-        data.VehicleId = fullQuery:GetUInt32(47)
-        data.RacialLeader = fullQuery:GetUInt32(48)
-        data.movementId = fullQuery:GetUInt32(49)
-        data.RegenHealth = fullQuery:GetUInt32(50)
+        data.dmgschool = fullQuery:GetInt32(9)
+        data.BaseAttackTime = fullQuery:GetUInt32(10)
+        data.RangeAttackTime = fullQuery:GetUInt32(11)
+        data.BaseVariance = fullQuery:GetFloat(12)
+        data.RangeVariance = fullQuery:GetFloat(13)
+        data.unit_class = fullQuery:GetUInt32(14)
+        data.type_flags = fullQuery:GetUInt32(15)
+        data.lootid = fullQuery:GetUInt32(16)
+        data.pickpocketloot = fullQuery:GetUInt32(17)
+        data.skinloot = fullQuery:GetUInt32(18)
+        data.mingold = fullQuery:GetUInt32(19)
+        data.maxgold = fullQuery:GetUInt32(20)
+        data.AIName = fullQuery:GetString(21) or ""
+        data.MovementType = fullQuery:GetUInt32(22)
+        data.HoverHeight = fullQuery:GetFloat(23)
+        data.HealthModifier = fullQuery:GetFloat(24)
+        data.ManaModifier = fullQuery:GetFloat(25)
+        data.ArmorModifier = fullQuery:GetFloat(26)
+        data.DamageModifier = fullQuery:GetFloat(27)
+        data.ExperienceModifier = fullQuery:GetFloat(28)
+        data.CreatureImmunitiesId = fullQuery:GetInt32(29)
+        data.flags_extra = fullQuery:GetUInt32(30)
+        data.ScriptName = fullQuery:GetString(31) or ""
+        data.IconName = fullQuery:GetString(32) or ""
+        data.gossip_menu_id = fullQuery:GetUInt32(33)
+        data.exp = fullQuery:GetInt32(34)
+        data.difficulty_entry_1 = fullQuery:GetUInt32(35)
+        data.difficulty_entry_2 = fullQuery:GetUInt32(36)
+        data.difficulty_entry_3 = fullQuery:GetUInt32(37)
+        data.KillCredit1 = fullQuery:GetUInt32(38)
+        data.KillCredit2 = fullQuery:GetUInt32(39)
+        data.PetSpellDataId = fullQuery:GetUInt32(40)
+        data.VehicleId = fullQuery:GetUInt32(41)
+        data.RacialLeader = fullQuery:GetUInt32(42)
+        data.movementId = fullQuery:GetUInt32(43)
+        data.RegenHealth = fullQuery:GetUInt32(44)
     end
 
     -- Query addon data from creature_template_addon
     local addonQuery = WorldDBQuery(string.format([[
         SELECT
-            path_id, mount, MountCreatureID, StandState, AnimTier, VisFlags,
-            SheathState, PvPFlags, emote, visibilityDistanceType, auras
+            path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras
         FROM creature_template_addon
         WHERE entry = %d
     ]], entry))
@@ -220,15 +231,42 @@ function CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
     if addonQuery then
         data.path_id = addonQuery:GetUInt32(0)
         data.mount = addonQuery:GetUInt32(1)
-        data.MountCreatureID = addonQuery:GetUInt32(2)
-        data.StandState = addonQuery:GetUInt32(3)
-        data.AnimTier = addonQuery:GetUInt32(4)
-        data.VisFlags = addonQuery:GetUInt32(5)
-        data.SheathState = addonQuery:GetUInt32(6)
-        data.PvPFlags = addonQuery:GetUInt32(7)
-        data.emote = addonQuery:GetUInt32(8)
-        data.visibilityDistanceType = addonQuery:GetUInt32(9)
-        data.auras = addonQuery:GetString(10) or ""
+        local bytes = { bytes1 = addonQuery:GetUInt32(2), bytes2 = addonQuery:GetUInt32(3) }
+        for fieldName, info in pairs(ADDON_BYTE_FIELDS) do
+            data[fieldName] = math.floor(bytes[info.column] / info.factor) % 256
+        end
+        data.emote = addonQuery:GetUInt32(4)
+        data.visibilityDistanceType = addonQuery:GetUInt32(5)
+        data.auras = addonQuery:GetString(6) or ""
+    end
+
+    -- Query models and scale from creature_template_model (the scale is the same for all models)
+    local modelQuery = WorldDBQuery(string.format(
+            "SELECT Idx, CreatureDisplayID, DisplayScale FROM creature_template_model WHERE CreatureID = %d",
+            entry
+    ))
+
+    if modelQuery then
+        data.scale = modelQuery:GetFloat(2)
+        repeat
+            for fieldName, idx in pairs(MODEL_FIELDS) do
+                if idx == modelQuery:GetUInt32(0) then
+                    data[fieldName] = modelQuery:GetUInt32(1)
+                end
+            end
+        until not modelQuery:NextRow()
+    end
+
+    -- Query resistances from creature_template_resistance
+    local resistanceQuery = WorldDBQuery(string.format(
+            "SELECT School, Resistance FROM creature_template_resistance WHERE CreatureID = %d",
+            entry
+    ))
+
+    if resistanceQuery then
+        repeat
+            data["resistance" .. resistanceQuery:GetUInt32(0)] = resistanceQuery:GetInt32(1)
+        until not resistanceQuery:NextRow()
     end
 
     -- Query movement override data from creature_template_movement
@@ -291,40 +329,9 @@ function CreatureTemplateHandlers.updateCreatureTemplate(player, data)
                 return
             end
 
-            -- Update the entry ID
-            WorldDBExecute(string.format(
-                    "UPDATE creature_template SET entry = %d WHERE entry = %d",
-                    newEntry, entry
-            ))
-
-            -- Update related tables
-            pcall(function()
-                -- Update creature_equip_template
-                local hasCreatureIDColumn = WorldDBQuery("SHOW COLUMNS FROM creature_equip_template LIKE 'CreatureID'")
-                if hasCreatureIDColumn then
-                    WorldDBExecute(string.format(
-                            "UPDATE creature_equip_template SET CreatureID = %d WHERE CreatureID = %d",
-                            newEntry, entry
-                    ))
-                else
-                    WorldDBExecute(string.format(
-                            "UPDATE creature_equip_template SET entry = %d WHERE entry = %d",
-                            newEntry, entry
-                    ))
-                end
-
-                -- Update creature_template_addon
-                WorldDBExecute(string.format(
-                        "UPDATE creature_template_addon SET entry = %d WHERE entry = %d",
-                        newEntry, entry
-                ))
-
-                -- Update spawned creatures
-                WorldDBExecute(string.format(
-                        "UPDATE creature SET id = %d WHERE id = %d",
-                        newEntry, entry
-                ))
-            end)
+            -- Update the entry ID, also in the related tables and the spawned creatures
+            DatabaseHelper.ChangeTemplateEntry(DatabaseHelper.CREATURE_TEMPLATE_TABLES, newEntry, entry)
+            WorldDBQuery(string.format("UPDATE creature SET id = %d WHERE id = %d", newEntry, entry))
 
             -- Update entry for further processing
             entry = newEntry
@@ -345,173 +352,113 @@ function CreatureTemplateHandlers.updateCreatureTemplate(player, data)
         end
     end
 
-    -- Separate changes into template and addon fields
+    -- Separate changes by the table they are in
     local templateChanges = {}
     local addonChanges = {}
     local addonFields = {
-        StandState = true, AnimTier = true, VisFlags = true, SheathState = true,
-        PvPFlags = true, emote = true, visibilityDistanceType = true,
-        mount = true, MountCreatureID = true, path_id = true, auras = true
+        emote = true, visibilityDistanceType = true, mount = true, path_id = true, auras = true
     }
     local movementOverrideFields = {
         Ground = true, Swim = true, Flight = true, Rooted = true,
         Chase = true, Random = true, InteractionPauseTimer = true
     }
     local movementOverrideChanges = {}
+    local modelChanges = {}
+    local resistanceChanges = {}
+    local scaleChange
+    -- Bytes to set in the packed addon columns, and the bits to clear for them first
+    local addonBits, addonMasks = {}, {}
 
-    -- Build UPDATE query if there are changes
+    -- Write the changes, if there are any
     if data.changes and next(data.changes) then
         for fieldName, value in pairs(data.changes) do
             if addonFields[fieldName] then
                 addonChanges[fieldName] = value
+            elseif ADDON_BYTE_FIELDS[fieldName] then
+                local info = ADDON_BYTE_FIELDS[fieldName]
+                addonBits[info.column] = (addonBits[info.column] or 0) + tonumber(value) * info.factor
+                addonMasks[info.column] = (addonMasks[info.column] or 0) + 255 * info.factor
             elseif movementOverrideFields[fieldName] then
                 movementOverrideChanges[fieldName] = value
+            elseif MODEL_FIELDS[fieldName] then
+                modelChanges[MODEL_FIELDS[fieldName]] = tonumber(value)
+            elseif RESISTANCE_FIELDS[fieldName] then
+                resistanceChanges[RESISTANCE_FIELDS[fieldName]] = tonumber(value)
+            elseif fieldName == "scale" then
+                scaleChange = tonumber(value)
             else
                 templateChanges[fieldName] = value
             end
         end
 
-        local success = false
-
         -- Update creature_template
         if next(templateChanges) then
             local setParts = {}
             for fieldName, value in pairs(templateChanges) do
-                if type(value) == "string" then
-                    table.insert(setParts, string.format("`%s` = '%s'", fieldName, Utils.escapeString(value)))
-                else
-                    table.insert(setParts, string.format("`%s` = %s", fieldName, tostring(value)))
-                end
+                table.insert(setParts, string.format("`%s` = %s", fieldName, DatabaseHelper.QuoteValue(value)))
             end
 
-            local updateQuery = string.format(
+            WorldDBQuery(string.format(
                     "UPDATE creature_template SET %s WHERE entry = %d",
                     table.concat(setParts, ", "), entry
-            )
-
-            WorldDBExecute(updateQuery)
-            success = true
+            ))
         end
 
         -- Update creature_template_addon
+        local addonUpdates = {}
+        for column, bits in pairs(addonBits) do
+            addonChanges[column] = bits
+            addonUpdates[column] = string.format("(`%s` & ~%.0f) | %.0f", column, addonMasks[column], bits)
+        end
         if next(addonChanges) then
-            -- Check if addon entry exists
-            local addonExists = WorldDBQuery(string.format(
-                    "SELECT entry FROM creature_template_addon WHERE entry = %d",
-                    entry
-            ))
-
-            if addonExists then
-                -- Update existing addon record
-                local setParts = {}
-                for fieldName, value in pairs(addonChanges) do
-                    if type(value) == "string" then
-                        table.insert(setParts, string.format("`%s` = '%s'", fieldName, Utils.escapeString(value)))
-                    else
-                        table.insert(setParts, string.format("`%s` = %s", fieldName, tostring(value)))
-                    end
-                end
-
-                local updateQuery = string.format(
-                        "UPDATE creature_template_addon SET %s WHERE entry = %d",
-                        table.concat(setParts, ", "), entry
-                )
-
-                WorldDBExecute(updateQuery)
-                success = true
-            else
-                -- Create new addon record with default values
-                local defaultAddon = {
-                    entry = entry,
-                    path_id = 0,
-                    mount = 0,
-                    MountCreatureID = 0,
-                    StandState = 0,
-                    AnimTier = 0,
-                    VisFlags = 0,
-                    SheathState = 1,
-                    PvPFlags = 0,
-                    emote = 0,
-                    visibilityDistanceType = 0,
-                    auras = ""
-                }
-
-                -- Apply changes to defaults
-                for fieldName, value in pairs(addonChanges) do
-                    defaultAddon[fieldName] = value
-                end
-
-                local insertQuery = string.format([[
-                    INSERT INTO creature_template_addon
-                    (entry, path_id, mount, MountCreatureID, StandState, AnimTier, VisFlags,
-                     SheathState, PvPFlags, emote, visibilityDistanceType, auras)
-                    VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%s')
-                ]],
-                        defaultAddon.entry, defaultAddon.path_id, defaultAddon.mount,
-                        defaultAddon.MountCreatureID, defaultAddon.StandState, defaultAddon.AnimTier,
-                        defaultAddon.VisFlags, defaultAddon.SheathState, defaultAddon.PvPFlags,
-                        defaultAddon.emote, defaultAddon.visibilityDistanceType,
-                        Utils.escapeString(defaultAddon.auras)
-                )
-
-                WorldDBExecute(insertQuery)
-                success = true
-            end
+            DatabaseHelper.UpsertTemplateRow("creature_template_addon", "entry", entry, addonChanges, addonUpdates)
         end
 
         -- Update creature_template_movement
         if next(movementOverrideChanges) then
-            local movExists = WorldDBQuery(string.format(
-                    "SELECT CreatureId FROM creature_template_movement WHERE CreatureId = %d",
-                    entry
-            ))
+            DatabaseHelper.UpsertTemplateRow("creature_template_movement", "CreatureId", entry, movementOverrideChanges)
+        end
 
-            if movExists then
-                local setParts = {}
-                for fieldName, value in pairs(movementOverrideChanges) do
-                    table.insert(setParts, string.format("`%s` = %s", fieldName, tostring(value)))
-                end
-
-                local updateQuery = string.format(
-                        "UPDATE creature_template_movement SET %s WHERE CreatureId = %d",
-                        table.concat(setParts, ", "), entry
-                )
-
-                WorldDBExecute(updateQuery)
-                success = true
-            else
-                local defaultMov = {
-                    CreatureId = entry,
-                    Ground = 1, Swim = 1, Flight = 0, Rooted = 0,
-                    Chase = 0, Random = 0, InteractionPauseTimer = 0
-                }
-
-                for fieldName, value in pairs(movementOverrideChanges) do
-                    defaultMov[fieldName] = value
-                end
-
-                local insertQuery = string.format([[
-                    INSERT INTO creature_template_movement
-                    (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer)
-                    VALUES (%d, %d, %d, %d, %d, %d, %d, %d)
-                ]],
-                        defaultMov.CreatureId, defaultMov.Ground, defaultMov.Swim,
-                        defaultMov.Flight, defaultMov.Rooted, defaultMov.Chase,
-                        defaultMov.Random, defaultMov.InteractionPauseTimer
-                )
-
-                WorldDBExecute(insertQuery)
-                success = true
+        -- Update creature_template_model. A new model gets the scale of the others, and a model ID of 0
+        -- removes that model. Removing comes last, so the scale isn't lost with it.
+        for idx, displayId in pairs(modelChanges) do
+            if displayId ~= 0 then
+                WorldDBQuery(string.format([[
+                    INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability)
+                    SELECT %d, %d, %d, COALESCE(MAX(DisplayScale), 1), 1
+                    FROM creature_template_model WHERE CreatureID = %d
+                    ON DUPLICATE KEY UPDATE CreatureDisplayID = %d
+                ]], entry, idx, displayId, entry, displayId))
             end
         end
-
-        if success then
-            Utils.sendMessage(player, "success",
-                    string.format("Successfully updated creature template %d", entry))
-
-            -- Send updated data back to client
-            CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
+        for idx, displayId in pairs(modelChanges) do
+            if displayId == 0 then
+                WorldDBQuery(string.format(
+                        "DELETE FROM creature_template_model WHERE CreatureID = %d AND Idx = %d",
+                        entry, idx
+                ))
+            end
         end
+        if scaleChange then
+            WorldDBQuery(string.format(
+                    "UPDATE creature_template_model SET DisplayScale = %s WHERE CreatureID = %d",
+                    tostring(scaleChange), entry
+            ))
+        end
+
+        -- Update creature_template_resistance
+        for school, resistance in pairs(resistanceChanges) do
+            WorldDBQuery(string.format([[
+                INSERT INTO creature_template_resistance (CreatureID, School, Resistance) VALUES (%d, %d, %d)
+                ON DUPLICATE KEY UPDATE Resistance = %d
+            ]], entry, school, resistance, resistance))
+        end
+
+        Utils.sendMessage(player, "success",
+                string.format("Successfully updated creature template %d", entry))
+
+        -- Send updated data back to client
+        CreatureTemplateHandlers.getCreatureTemplateData(player, entry)
     else
         Utils.sendMessage(player, "info", "No changes to save")
     end
@@ -523,12 +470,12 @@ end
 
 -- Duplicate creature with template
 function CreatureTemplateHandlers.duplicateCreatureWithTemplate(player, data)
-    if not data or not data.sourceEntry then
+    if not data or not data.entry then
         Utils.sendMessage(player, "error", "Invalid duplication data")
         return
     end
 
-    local sourceEntry = tonumber(data.sourceEntry)
+    local sourceEntry = tonumber(data.entry)
     if not sourceEntry or sourceEntry <= 0 then
         Utils.sendMessage(player, "error", "Invalid source creature entry")
         return
@@ -540,8 +487,14 @@ function CreatureTemplateHandlers.duplicateCreatureWithTemplate(player, data)
         return
     end
 
-    -- Find next available entry
-    local newEntry = CreatureTemplateHandlers.getNextAvailableEntry()
+    -- Use the custom entry if one is given, or find the next available one
+    local newEntry = tonumber(data.customEntry)
+    if newEntry and WorldDBQuery(string.format("SELECT entry FROM creature_template WHERE entry = %d", newEntry)) then
+        Utils.sendMessage(player, "error",
+                string.format("Entry ID %d already exists. Please choose a different ID.", newEntry))
+        return
+    end
+    newEntry = newEntry or CreatureTemplateHandlers.getNextAvailableEntry()
     if not newEntry then
         Utils.sendMessage(player, "error", "Could not find available entry ID")
         return
@@ -558,34 +511,8 @@ function CreatureTemplateHandlers.duplicateCreatureWithTemplate(player, data)
         return
     end
 
-    -- Clone the creature template
-    local cloneQuery = string.format([[
-        INSERT INTO creature_template SELECT
-        %d, name, subname, IconName, gossip_menu_id, minlevel, maxlevel, exp, faction, npcflag, speed_walk, speed_run, scale, `rank`, dmgschool, BaseAttackTime, RangeAttackTime, BaseVariance, RangeVariance, unit_class, unit_flags, unit_flags2, dynamicflags, family, type, type_flags, lootid, pickpocketloot, skinloot, PetSpellDataId, VehicleId, mingold, maxgold, AIName, MovementType, HoverHeight, HealthModifier, ManaModifier, ArmorModifier, DamageModifier, ExperienceModifier, RacialLeader, movementId, RegenHealth, mechanic_immune_mask, spell_school_immune_mask, flags_extra, ScriptName, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3, KillCredit1, KillCredit2, modelid1, modelid2, modelid3, modelid4
-        FROM creature_template WHERE entry = %d
-    ]], newEntry, sourceEntry)
-
-    local success = WorldDBExecute(cloneQuery)
-    if not success then
-        Utils.sendMessage(player, "error", "Failed to clone creature template")
-        return
-    end
-
-    -- Clone addon data if it exists
-    local addonQuery = WorldDBQuery(string.format(
-            "SELECT * FROM creature_template_addon WHERE entry = %d",
-            sourceEntry
-    ))
-
-    if addonQuery then
-        local cloneAddonQuery = string.format([[
-            INSERT INTO creature_template_addon SELECT
-            %d, path_id, mount, MountCreatureID, StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, visibilityDistanceType, auras
-            FROM creature_template_addon WHERE entry = %d
-        ]], newEntry, sourceEntry)
-
-        WorldDBExecute(cloneAddonQuery)
-    end
+    -- Clone the creature template and its rows in the related tables
+    DatabaseHelper.CloneTemplate(DatabaseHelper.CREATURE_TEMPLATE_TABLES, newEntry, sourceEntry)
 
     -- Apply any changes from the data
     if data.changes and next(data.changes) then
@@ -626,7 +553,7 @@ function CreatureTemplateHandlers.getNextAvailableEntry(player)
         local existsQuery = WorldDBQuery("SELECT entry FROM creature_template WHERE entry = " .. i)
         if not existsQuery then
             if player then
-                AIO.Handle(player, "CreatureTemplateEditor", "ReceiveNextEntry", i)
+                AIO.Handle(player, "CreatureTemplateEditor", "ReceiveNextAvailableEntry", i)
             end
             return i
         end
@@ -656,31 +583,27 @@ function CreatureTemplateHandlers.createBlankCreatureTemplate(player)
     -- Create minimal creature template
     local insertQuery = string.format([[
         INSERT INTO creature_template
-        (entry, name, subname, minlevel, maxlevel, faction, npcflag, speed_walk, speed_run, scale, `rank`,
+        (entry, name, subname, minlevel, maxlevel, faction, npcflag, speed_walk, speed_run, `rank`,
          dmgschool, BaseAttackTime, RangeAttackTime, BaseVariance, RangeVariance, unit_class, unit_flags,
          unit_flags2, dynamicflags, family, type, type_flags, lootid, pickpocketloot, skinloot,
          mingold, maxgold, AIName, MovementType, HoverHeight, HealthModifier, ManaModifier,
          ArmorModifier, DamageModifier, ExperienceModifier, RacialLeader, RegenHealth,
-         mechanic_immune_mask, spell_school_immune_mask, flags_extra, modelid1, modelid2, modelid3, modelid4)
+         CreatureImmunitiesId, flags_extra)
         VALUES
-        (%d, 'New Creature', '', 1, 1, 35, 0, 1.0, 1.14286, 1.0, 0,
+        (%d, 'New Creature', '', 1, 1, 35, 0, 1.0, 1.14286, 0,
          0, 2000, 2000, 1.0, 1.0, 0, 0,
          0, 0, 0, 0, 0, 0, 0, 0,
          0, 0, '', 0, 1.0, 1.0, 1.0,
          1.0, 1.0, 1.0, 0, 1,
-         0, 0, 0, 0, 0, 0, 0)
+         0, 0)
     ]], newEntry)
 
-    local success = WorldDBExecute(insertQuery)
-    if success then
-        Utils.sendMessage(player, "success",
-                string.format("Created blank creature template with entry %d", newEntry))
+    WorldDBQuery(insertQuery)
+    Utils.sendMessage(player, "success",
+            string.format("Created blank creature template with entry %d", newEntry))
 
-        -- Send new template data to client
-        CreatureTemplateHandlers.getCreatureTemplateData(player, newEntry)
-    else
-        Utils.sendMessage(player, "error", "Failed to create creature template")
-    end
+    -- Send new template data to client
+    CreatureTemplateHandlers.getCreatureTemplateData(player, newEntry)
 end
 
 return CreatureTemplateHandlers

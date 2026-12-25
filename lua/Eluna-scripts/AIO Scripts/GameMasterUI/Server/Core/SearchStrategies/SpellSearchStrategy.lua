@@ -23,7 +23,9 @@ local function isSpellNameColumnValid()
     if spellNameColumnValid ~= nil then
         return spellNameColumnValid
     end
-    local colCheck = WorldDBQuery("SHOW COLUMNS FROM spell LIKE 'spell_name_enus'")
+    -- SHOW COLUMNS on a missing table shuts the server down, and AzerothCore has no spell table
+    local colCheck = WorldDBQuery("SHOW TABLES LIKE 'spell'")
+        and WorldDBQuery("SHOW COLUMNS FROM spell LIKE 'spell_name_enus'")
     spellNameColumnValid = colCheck ~= nil
     return spellNameColumnValid
 end

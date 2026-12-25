@@ -100,7 +100,8 @@ function ItemSearchHandlers.requestModalItems(player, searchText, category, qual
     
     -- Add search filter
     if searchText and searchText ~= "" then
-        query = query .. " AND (name LIKE '%" .. searchText .. "%' OR entry = '" .. searchText .. "')"
+        local escapedSearch = Utils.escapeString(searchText)
+        query = query .. " AND (name LIKE '%" .. escapedSearch .. "%' OR entry = '" .. escapedSearch .. "')"
     end
     
     -- Add category filter

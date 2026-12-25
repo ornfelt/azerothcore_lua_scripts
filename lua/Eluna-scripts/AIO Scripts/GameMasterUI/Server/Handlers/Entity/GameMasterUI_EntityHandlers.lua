@@ -1,5 +1,6 @@
 local utils = require("GameMasterUI.Server.Core.GameMasterUI_Utils")
 local config = require("GameMasterUI.Server.Core.GameMasterUI_Config")
+local DatabaseHelper = require("GameMasterUI.Server.Core.GameMasterUI_DatabaseHelper")
 
 local EntityHandlers = {
 	spawnNpcEntity = function(player, entry)
@@ -210,66 +211,12 @@ local EntityHandlers = {
 
 		local sourceName = checkQuery:GetString(1)
 
-		-- Use temporary tables for efficient duplication (from lua-command+)
-		WorldDBExecute(
-			"CREATE TEMPORARY TABLE TEMP_QUERY ENGINE=MEMORY SELECT * FROM creature_template WHERE entry = " .. entry
-		)
-		WorldDBExecute("UPDATE TEMP_QUERY SET entry=(SELECT MAX(entry)+1 FROM creature_template)")
-		WorldDBExecute("UPDATE TEMP_QUERY SET name=CONCAT(name, ' (Clone)') WHERE 1=1")
-		WorldDBExecute("INSERT INTO creature_template SELECT * FROM TEMP_QUERY")
-		WorldDBExecute("DROP TABLE TEMP_QUERY")
-
-		-- Get the new entry ID
-		local newEntryId = WorldDBQuery("SELECT MAX(entry) FROM creature_template"):GetUInt32(0)
+		-- Copy the template and its rows in the related tables to the next entry
+		local newEntryId = WorldDBQuery("SELECT MAX(entry)+1 FROM creature_template"):GetUInt32(0)
+		DatabaseHelper.CloneTemplate(DatabaseHelper.CREATURE_TEMPLATE_TABLES, newEntryId, entry)
 
 		-- Set lootid, pickpocketloot, and skinloot to 0 for the clone to prevent duplicating drop tables
-		WorldDBExecute(
-			"UPDATE creature_template SET lootid = 0, pickpocketloot = 0, skinloot = 0 WHERE entry = " .. newEntryId
-		)
-
-		-- Try to duplicate related tables (creature_equip_template, creature_template_addon, etc.)
-		pcall(function()
-			-- First check if table structure exists with CreatureID column (Trinity)
-			local hasCreatureIDColumn = WorldDBQuery("SHOW COLUMNS FROM creature_equip_template LIKE 'CreatureID'")
-
-			if hasCreatureIDColumn then
-				WorldDBExecute(
-					string.format(
-						"INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3) "
-							.. "SELECT %d, ID, ItemID1, ItemID2, ItemID3 "
-							.. "FROM creature_equip_template WHERE CreatureID = %d",
-						newEntryId,
-						entry
-					)
-				)
-			else
-				-- Try with entry column instead
-				WorldDBExecute(
-					string.format(
-						"INSERT INTO creature_equip_template (entry, id, ItemID1, ItemID2, ItemID3) "
-							.. "SELECT %d, id, ItemID1, ItemID2, ItemID3 "
-							.. "FROM creature_equip_template WHERE entry = %d",
-						newEntryId,
-						entry
-					)
-				)
-			end
-		end)
-
-		-- Duplicate template addon
-		pcall(function()
-			WorldDBExecute(
-				string.format(
-					"INSERT IGNORE INTO creature_template_addon (entry, path_id, mount, MountCreatureID, "
-						.. "StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, visibilityDistanceType, auras) "
-						.. "SELECT %d, path_id, mount, MountCreatureID, StandState, AnimTier, VisFlags, SheathState, "
-						.. "PvPFlags, emote, visibilityDistanceType, auras "
-						.. "FROM creature_template_addon WHERE entry = %d",
-					newEntryId,
-					entry
-				)
-			)
-		end)
+		WorldDBQuery("UPDATE creature_template SET name=CONCAT(name, ' (Clone)'), lootid = 0, pickpocketloot = 0, skinloot = 0 WHERE entry = " .. newEntryId)
 
 		utils.sendMessage(
 			player,
@@ -296,30 +243,10 @@ local EntityHandlers = {
 
 		local sourceName = checkQuery:GetString(1)
 
-		-- Use temporary tables for efficient duplication (from lua-command+)
-		WorldDBExecute(
-			"CREATE TEMPORARY TABLE TEMP_QUERY ENGINE=MEMORY SELECT * FROM gameobject_template WHERE entry = " .. entry
-		)
-		WorldDBExecute("UPDATE TEMP_QUERY SET entry=(SELECT MAX(entry)+1 FROM gameobject_template)")
-		WorldDBExecute("UPDATE TEMP_QUERY SET name=CONCAT(name, ' (Clone)') WHERE 1=1")
-		WorldDBExecute("INSERT INTO gameobject_template SELECT * FROM TEMP_QUERY")
-		WorldDBExecute("DROP TABLE TEMP_QUERY")
-
-		-- Get the new entry ID
-		local newEntryId = WorldDBQuery("SELECT MAX(entry) FROM gameobject_template"):GetUInt32(0)
-
-		-- Try to duplicate gameobject_template_addon if exists
-		pcall(function()
-			WorldDBExecute(
-				string.format(
-					"INSERT IGNORE INTO gameobject_template_addon (entry, faction, flags, mingold, maxgold) "
-						.. "SELECT %d, faction, flags, mingold, maxgold "
-						.. "FROM gameobject_template_addon WHERE entry = %d",
-					newEntryId,
-					entry
-				)
-			)
-		end)
+		-- Copy the template and its rows in the related tables to the next entry
+		local newEntryId = WorldDBQuery("SELECT MAX(entry)+1 FROM gameobject_template"):GetUInt32(0)
+		DatabaseHelper.CloneTemplate(DatabaseHelper.GAMEOBJECT_TEMPLATE_TABLES, newEntryId, entry)
+		WorldDBQuery("UPDATE gameobject_template SET name=CONCAT(name, ' (Clone)') WHERE entry = " .. newEntryId)
 
 		utils.sendMessage(
 			player,
@@ -352,31 +279,10 @@ local EntityHandlers = {
 
 		local sourceName = checkQuery:GetString(1)
 
-		-- Use temporary tables for efficient duplication (from lua-command+)
-		WorldDBExecute(
-			"CREATE TEMPORARY TABLE TEMP_QUERY ENGINE=MEMORY SELECT * FROM item_template WHERE entry = " .. entry
-		)
-		WorldDBExecute("UPDATE TEMP_QUERY SET entry=(SELECT MAX(entry)+1 FROM item_template)")
-		WorldDBExecute("UPDATE TEMP_QUERY SET name=CONCAT(name, ' (Clone)') WHERE 1=1")
-		WorldDBExecute("INSERT INTO item_template SELECT * FROM TEMP_QUERY")
-		WorldDBExecute("DROP TABLE TEMP_QUERY")
-
-		-- Get the new entry ID
-		local newEntryId = WorldDBQuery("SELECT MAX(entry) FROM item_template"):GetUInt32(0)
-
-		-- Try to duplicate related tables if they exist
-
-		-- item_enchantment_template
-		pcall(function()
-			WorldDBExecute(
-				string.format(
-					"INSERT INTO item_enchantment_template (entry, ench, chance) "
-						.. "SELECT %d, ench, chance FROM item_enchantment_template WHERE entry = %d",
-					newEntryId,
-					entry
-				)
-			)
-		end)
+		-- Copy the template and its rows in the related tables to the next entry
+		local newEntryId = WorldDBQuery("SELECT MAX(entry)+1 FROM item_template"):GetUInt32(0)
+		DatabaseHelper.CloneTemplate(DatabaseHelper.ITEM_TEMPLATE_TABLES, newEntryId, entry)
+		WorldDBQuery("UPDATE item_template SET name=CONCAT(name, ' (Clone)') WHERE entry = " .. newEntryId)
 
 		-- item_loot_template (don't duplicate loot tables to prevent duplication issues)
 		pcall(function()

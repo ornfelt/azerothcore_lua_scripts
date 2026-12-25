@@ -126,11 +126,9 @@ TemplateFieldDefs.FIELDS = {
         { key = "skinloot", label = "Skinning Loot:", type = "number", min = 0, tooltip = "Skinning loot table" },
         { key = "mingold", label = "Min Gold:", type = "number", min = 0, tooltip = "Minimum gold drop (copper)" },
         { key = "maxgold", label = "Max Gold:", type = "number", min = 0, tooltip = "Maximum gold drop (copper)" },
-        { key = "VendorId", label = "Vendor ID:", type = "number", min = 0, tooltip = "Vendor items reference" },
     },
     Advanced = {
-        { key = "mechanic_immune_mask", label = "Mechanic Immunities:", type = "flags", tooltip = "Immune to specific mechanics" },
-        { key = "spell_school_immune_mask", label = "School Immunities:", type = "flags", tooltip = "Immune to spell schools" },
+        { key = "CreatureImmunitiesId", label = "Immunities ID:", type = "number", min = -2147483648, max = 2147483647, tooltip = "ID of a row in creature_immunities (0 = no immunities)" },
         { key = "resistance1", label = "Holy Resistance:", type = "number", min = -32768, max = 32767, tooltip = "Holy resistance" },
         { key = "resistance2", label = "Fire Resistance:", type = "number", min = -32768, max = 32767, tooltip = "Fire resistance" },
         { key = "resistance3", label = "Nature Resistance:", type = "number", min = -32768, max = 32767, tooltip = "Nature resistance" },
@@ -197,7 +195,6 @@ TemplateFieldDefs.FIELDS = {
             {value = 1, text = "Melee"},
             {value = 2, text = "Ranged"},
         }, tooltip = "Weapon sheath state" },
-        { key = "PvPFlags", label = "PvP Flags:", type = "flags", tooltip = "PvP-related flags (1=PvP, 4=FFA PvP, 8=Sanctuary)" },
         { key = "emote", label = "Emote ID:", type = "number", min = 0, tooltip = "Continuous emote the creature performs" },
         { key = "visibilityDistanceType", label = "Visibility Distance:", type = "dropdown", options = {
             {value = 0, text = "Normal (100m)"},
@@ -208,7 +205,6 @@ TemplateFieldDefs.FIELDS = {
             {value = 5, text = "Infinite"},
         }, tooltip = "Distance from which the creature is visible" },
         { key = "mount", label = "Mount Display ID:", type = "number", min = 0, tooltip = "Display ID of mounted creature (0 = no mount)" },
-        { key = "MountCreatureID", label = "Mount Creature ID:", type = "number", min = 0, tooltip = "Creature entry ID of mount (0 = use display ID)" },
         { key = "path_id", label = "Path ID:", type = "number", min = 0, tooltip = "Waypoint path ID" },
         { key = "auras", label = "Auras:", type = "text", tooltip = "Space-separated list of spell IDs to apply as auras" },
     }

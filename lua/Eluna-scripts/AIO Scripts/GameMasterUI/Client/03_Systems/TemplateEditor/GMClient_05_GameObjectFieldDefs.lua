@@ -172,7 +172,6 @@ GameObjectFieldDefs.FIELDS = {
     Scripts = {
         { key = "AIName", label = "AI Name:", type = "text", tooltip = "AI script name (SmartGameObjectAI, etc.)" },
         { key = "ScriptName", label = "Script Name:", type = "text", tooltip = "C++ script name" },
-        { key = "StringId", label = "String ID:", type = "text", tooltip = "String identifier for scripts" },
     },
     Addon = {
         { key = "faction", label = "Faction:", type = "number", min = 0, max = 65535, tooltip = "Faction template ID" },

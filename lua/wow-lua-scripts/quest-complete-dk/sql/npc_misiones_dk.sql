@@ -6,6 +6,6 @@ DELETE FROM `creature_template_model` WHERE `CreatureID`=200000;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) 
 VALUES (200000, 0, 24191, 1, 1, 0);
 
-DELETE FROM `creature` WHERE `id`=200000 AND `guid`=4000000;
+DELETE FROM `creature` WHERE `id`=200000 AND `guid` IN (4000000, 4100000);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
-(4000000, 200000, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
+(4100000, 200000, 609, 0, 0, 1, 1, 0, 2375.24, -5650.85, 426.127, 3.766, 300, 0, 0, 27890000, 0, 0, 1, 0, 0, '', 0);
