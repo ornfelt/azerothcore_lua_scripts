@@ -11,7 +11,7 @@ local PLAYER_EVENT_ON_CHAT = 18
 
 
 local function npcEmote(spawnID, emoteID)
-    -- creature_addon -- guid	path_id	mount	MountCreatureID	bytes1	bytes2	emote	visibilityDistanceType	auras
+    -- creature_addon -- guid	path_id	mount	bytes1	bytes2	emote	visibilityDistanceType	auras
 
     -- Check if the spawnID is valid
     if not spawnID then
@@ -32,8 +32,8 @@ local function npcEmote(spawnID, emoteID)
     elseif not query1 then
         -- Get the data from fun and insert it into the database
         local query2 = WorldDBExecute(
-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
-            spawnID .. ", 0, 0, 0, 0, 0, " .. emoteID .. ", 0, 0);")
+            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+            spawnID .. ", 0, 0, 0, 0, " .. emoteID .. ", 0, 0);")
         if (query2) then
             return true
         end
@@ -79,8 +79,8 @@ local function npcAura(spawnID, auraID)
     else
         -- Insert the new auraID into the database
         local query3 = WorldDBExecute(
-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
-            spawnID .. ", 0, 0, 0, 0, 0, 0, 0, '" .. auraID .. "');")
+            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+            spawnID .. ", 0, 0, 0, 0, 0, 0, '" .. auraID .. "');")
         if query3 then
             return true
         end
@@ -92,19 +92,23 @@ end
 
 
 local function npcMount(spawnID, MountID)
-    -- creature_addon -- guid	path_id	mount	MountCreatureID	bytes1	bytes2	emote	visibilityDistanceType	auras
+    -- creature_addon -- guid	path_id	mount	bytes1	bytes2	emote	visibilityDistanceType	auras
 
     -- Check if the spawnID is valid
     if not spawnID then
         return false
     end
 
+    -- MountID is a creature's entry, the mount column takes its model (0 = no mount)
+    local mountModel = "COALESCE((SELECT CreatureDisplayID FROM creature_template_model WHERE CreatureID = " ..
+        MountID .. " ORDER BY Idx LIMIT 1), 0)"
+
     -- make query for just spawnID and emoteID
     local query1 = WorldDBQuery("SELECT * FROM creature_addon WHERE guid = " .. spawnID .. ";")
     if (query1) then
         local query3 = WorldDBExecute(
-            "UPDATE creature_addon SET MountCreatureID = " ..
-            MountID .. " WHERE guid = " .. spawnID .. ";")
+            "UPDATE creature_addon SET mount = " ..
+            mountModel .. " WHERE guid = " .. spawnID .. ";")
         if query3 then
             return true
         end
@@ -113,8 +117,8 @@ local function npcMount(spawnID, MountID)
     elseif not query1 then
         -- Get the data from fun and insert it into the database
         local query2 = WorldDBExecute(
-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
-            spawnID .. ", 0, 0, " .. MountID .. ", 0, 0, 0, 0, 0);")
+            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+            spawnID .. ", 0, " .. mountModel .. ", 0, 0, 0, 0, 0);")
         if (query2) then
             return true
         end

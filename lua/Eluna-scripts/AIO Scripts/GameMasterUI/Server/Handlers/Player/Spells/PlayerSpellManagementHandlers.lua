@@ -61,8 +61,8 @@ function PlayerSpellManagementHandlers.getPlayerSpells(player, targetName)
     local spellQuery = string.format([[
         SELECT 
             cs.spell as spell_id,
-            cs.active,
-            cs.disabled,
+            1 as active,
+            0 as disabled,
             'spell' as spell_type
         FROM character_spell cs
         WHERE cs.guid = %d

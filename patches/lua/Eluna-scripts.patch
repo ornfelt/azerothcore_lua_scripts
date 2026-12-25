@@ -588,7 +588,7 @@ index 0d94e0231779b7edb2537903b6027cdff2f1dff9..87e0f3347435df6d2d58f83de3d98191
                  )
                  CharDBExecute(updateQuery)
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua
-index ca034b211637373f8c21f2eddcfa031d3abf68e7..367f5ee0c55883b945e60f261bd7a83a30b3dc56 100644
+index ca034b211637373f8c21f2eddcfa031d3abf68e7..1206c84d8b04d063541209045f148d70dde76b94 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua	
 +++ b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Player/Spells/PlayerSpellManagementHandlers.lua	
 @@ -45,8 +45,8 @@ function PlayerSpellManagementHandlers.getPlayerSpells(player, targetName)
@@ -602,6 +602,17 @@ index ca034b211637373f8c21f2eddcfa031d3abf68e7..367f5ee0c55883b945e60f261bd7a83a
      ))
      
      if not guidQuery then
+@@ -61,8 +61,8 @@ function PlayerSpellManagementHandlers.getPlayerSpells(player, targetName)
+     local spellQuery = string.format([[
+         SELECT 
+             cs.spell as spell_id,
+-            cs.active,
+-            cs.disabled,
++            1 as active,
++            0 as disabled,
+             'spell' as spell_type
+         FROM character_spell cs
+         WHERE cs.guid = %d
 diff --git a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua b/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua
 index 094a0fcdc35655ee277b258376eeb6a13034f1e0..e39767c5072ff8a51fec46a25e5632f2e909247b 100644
 --- a/lua/Eluna-scripts/AIO Scripts/GameMasterUI/Server/Handlers/Template/CreatureTemplateHandlers.lua	
@@ -1844,8 +1855,97 @@ index 5adde63ce00aaa25048e4f1520dd5024c4129ee7..908e6031612d38541ec8d88b01e06eb0
  -- =====================================================
  -- Core Validation Functions
  -- =====================================================
+diff --git a/lua/Eluna-scripts/Quality of life stuff/Commands/creatureAddonCommands.lua b/lua/Eluna-scripts/Quality of life stuff/Commands/creatureAddonCommands.lua
+index 33cd017091d9c63ea36d42afee9f9738dffcdf1e..50a4134255af0298bcbdef6457427eed64b13e02 100644
+--- a/lua/Eluna-scripts/Quality of life stuff/Commands/creatureAddonCommands.lua	
++++ b/lua/Eluna-scripts/Quality of life stuff/Commands/creatureAddonCommands.lua	
+@@ -11,7 +11,7 @@ local PLAYER_EVENT_ON_CHAT = 18
+ 
+ 
+ local function npcEmote(spawnID, emoteID)
+-    -- creature_addon -- guid	path_id	mount	MountCreatureID	bytes1	bytes2	emote	visibilityDistanceType	auras
++    -- creature_addon -- guid	path_id	mount	bytes1	bytes2	emote	visibilityDistanceType	auras
+ 
+     -- Check if the spawnID is valid
+     if not spawnID then
+@@ -32,8 +32,8 @@ local function npcEmote(spawnID, emoteID)
+     elseif not query1 then
+         -- Get the data from fun and insert it into the database
+         local query2 = WorldDBExecute(
+-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+-            spawnID .. ", 0, 0, 0, 0, 0, " .. emoteID .. ", 0, 0);")
++            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
++            spawnID .. ", 0, 0, 0, 0, " .. emoteID .. ", 0, 0);")
+         if (query2) then
+             return true
+         end
+@@ -79,8 +79,8 @@ local function npcAura(spawnID, auraID)
+     else
+         -- Insert the new auraID into the database
+         local query3 = WorldDBExecute(
+-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+-            spawnID .. ", 0, 0, 0, 0, 0, 0, 0, '" .. auraID .. "');")
++            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
++            spawnID .. ", 0, 0, 0, 0, 0, 0, '" .. auraID .. "');")
+         if query3 then
+             return true
+         end
+@@ -92,19 +92,23 @@ end
+ 
+ 
+ local function npcMount(spawnID, MountID)
+-    -- creature_addon -- guid	path_id	mount	MountCreatureID	bytes1	bytes2	emote	visibilityDistanceType	auras
++    -- creature_addon -- guid	path_id	mount	bytes1	bytes2	emote	visibilityDistanceType	auras
+ 
+     -- Check if the spawnID is valid
+     if not spawnID then
+         return false
+     end
+ 
++    -- MountID is a creature's entry, the mount column takes its model (0 = no mount)
++    local mountModel = "COALESCE((SELECT CreatureDisplayID FROM creature_template_model WHERE CreatureID = " ..
++        MountID .. " ORDER BY Idx LIMIT 1), 0)"
++
+     -- make query for just spawnID and emoteID
+     local query1 = WorldDBQuery("SELECT * FROM creature_addon WHERE guid = " .. spawnID .. ";")
+     if (query1) then
+         local query3 = WorldDBExecute(
+-            "UPDATE creature_addon SET MountCreatureID = " ..
+-            MountID .. " WHERE guid = " .. spawnID .. ";")
++            "UPDATE creature_addon SET mount = " ..
++            mountModel .. " WHERE guid = " .. spawnID .. ";")
+         if query3 then
+             return true
+         end
+@@ -113,8 +117,8 @@ local function npcMount(spawnID, MountID)
+     elseif not query1 then
+         -- Get the data from fun and insert it into the database
+         local query2 = WorldDBExecute(
+-            "INSERT INTO creature_addon (guid, path_id, mount, MountCreatureID, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
+-            spawnID .. ", 0, 0, " .. MountID .. ", 0, 0, 0, 0, 0);")
++            "INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES (" ..
++            spawnID .. ", 0, " .. mountModel .. ", 0, 0, 0, 0, 0);")
+         if (query2) then
+             return true
+         end
+diff --git a/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua b/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua
+index 01a2d3d749ab3a9b3882b2c80c6705c9bf235b5e..714114028512dcee372d43f2435f32fafa9fe8ca 100644
+--- a/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua	
++++ b/lua/Eluna-scripts/Quality of life stuff/VIP/old vip/vip v4.lua	
+@@ -116,8 +116,9 @@ function Vip.setVipAllCharAccount(event, selectTarget)
+         local hasSpellQuery2 = CharDBQuery("SELECT 1 FROM character_spell WHERE guid = " ..
+             guid .. " AND spell = " .. Vip.SpellId)
+         if (not hasSpellQuery2) then
+-            CharDBExecute("INSERT INTO character_spell (guid, spell, active, disabled) VALUES (" ..
+-                guid .. ", " .. Vip.SpellId .. ", 1, 0)")
++            -- specMask 255 = all talent specs
++            CharDBExecute("INSERT INTO character_spell (guid, spell, specMask) VALUES (" ..
++                guid .. ", " .. Vip.SpellId .. ", 255)")
+         end
+     end
+ end
 diff --git a/lua/Eluna-scripts/Quality of life stuff/VIP/vip.lua b/lua/Eluna-scripts/Quality of life stuff/VIP/vip.lua
-index 85bab89d2c34657f11f6b515dc7bcff5a401ceda..1341874a89b2aa8b4336bb09bb4394eacac1066c 100644
+index 85bab89d2c34657f11f6b515dc7bcff5a401ceda..28d212bd5585270643ea6a26a4b03f2562531d1b 100644
 --- a/lua/Eluna-scripts/Quality of life stuff/VIP/vip.lua	
 +++ b/lua/Eluna-scripts/Quality of life stuff/VIP/vip.lua	
 @@ -9,7 +9,7 @@ TODO: Add timer how long the player has the VIP
@@ -1857,3 +1957,15 @@ index 85bab89d2c34657f11f6b515dc7bcff5a401ceda..1341874a89b2aa8b4336bb09bb4394ea
  
  
  local Vip = {
+@@ -104,8 +104,9 @@ function Vip.setVipAllCharAccount(event, selectTarget)
+         local hasSpellQuery2 = CharDBQuery("SELECT 1 FROM character_spell WHERE guid = " ..
+             guid .. " AND spell = " .. Vip.SpellId)
+         if (not hasSpellQuery2) then
+-            CharDBExecute("INSERT INTO character_spell (guid, spell, active, disabled) VALUES (" ..
+-                guid .. ", " .. Vip.SpellId .. ", 1, 0)")
++            -- specMask 255 = all talent specs
++            CharDBExecute("INSERT INTO character_spell (guid, spell, specMask) VALUES (" ..
++                guid .. ", " .. Vip.SpellId .. ", 255)")
+         end
+     end
+ end

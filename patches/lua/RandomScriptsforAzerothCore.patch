@@ -10,3 +10,33 @@ index ecfcdf21f331babc3a608d9ae6af08427430c8b7..0cd42c1fb13f406644ab29c256b0defa
 +WorldDBQuery("INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, `BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, `RegenHealth`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES (190025, 0, 0, 0, 0, 0, 'Charlie', 'Character Customizer', NULL, 0, 10, 10, 0, 35, 3, 1.2, 1.24286, 1, 1, 20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 1, 0, 0, 1, 2, '', 12340);")
 +WorldDBQuery("DELETE FROM `creature_template_model` WHERE `CreatureID`=190025;")
 +WorldDBQuery("INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES (190025, 0, 31706, 1, 1, 12340);")
+diff --git a/lua/RandomScriptsforAzerothCore/StartWithPet.lua b/lua/RandomScriptsforAzerothCore/StartWithPet.lua
+index 00130d1adf5eae2a50ad99472d62ba83296c09ea..3646a41f2d5ffb68254baf0c4c3af0dacb6d600b 100644
+--- a/lua/RandomScriptsforAzerothCore/StartWithPet.lua
++++ b/lua/RandomScriptsforAzerothCore/StartWithPet.lua
+@@ -78,7 +78,7 @@ local function loadPetDB()
+     if(GetCoreName() == "MaNGOS") then
+         Query = WorldDBQuery("SELECT Entry, MaxLevel FROM creature_template WHERE CreatureType=1 AND CreatureTypeFlags&1 <> 0 AND Type_Flags&65536 = 0 AND Family!=0 AND rank IN (0,1,5) ORDER BY MaxLevel ASC;")
+     elseif(GetCoreName() == "TrinityCore" or GetCoreName() == "AzerothCore") then
+-        Query = WorldDBQuery("SELECT Entry, MaxLevel FROM creature_template WHERE Type=1 AND Type_Flags&1 <> 0 AND Type_Flags&65536 = 0 AND Family!=0 AND rank IN (0,1,5) ORDER BY MaxLevel ASC;")
++        Query = WorldDBQuery("SELECT Entry, MaxLevel FROM creature_template WHERE Type=1 AND Type_Flags&1 <> 0 AND Type_Flags&65536 = 0 AND Family!=0 AND `rank` IN (0,1,5) ORDER BY MaxLevel ASC;")
+     end
+ 
+     if(Query) then
+diff --git a/lua/RandomScriptsforAzerothCore/sql/characters/platinum_bars.sql b/lua/RandomScriptsforAzerothCore/sql/characters/platinum_bars.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..d30bd59bebfe96c2c3b0bfaf2154ffa68c299c81
+--- /dev/null
++++ b/lua/RandomScriptsforAzerothCore/sql/characters/platinum_bars.sql
+@@ -0,0 +1,11 @@
++-- For Money_Conversion.lua. Run this on the characters database.
++CREATE TABLE IF NOT EXISTS `Platinum_Bars` (
++  `guid` int unsigned NOT NULL,
++  `name` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
++  `race` tinyint unsigned NOT NULL DEFAULT '0',
++  `class` tinyint unsigned NOT NULL DEFAULT '0',
++  `platinum_amount` int unsigned NOT NULL DEFAULT '0' COMMENT 'Gold bars',
++  `platinum_pieces` int unsigned NOT NULL DEFAULT '0' COMMENT 'Gold coins',
++  PRIMARY KEY (`guid`),
++  KEY `idx_name` (`name`)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

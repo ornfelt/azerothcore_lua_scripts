@@ -104,8 +104,9 @@ function Vip.setVipAllCharAccount(event, selectTarget)
         local hasSpellQuery2 = CharDBQuery("SELECT 1 FROM character_spell WHERE guid = " ..
             guid .. " AND spell = " .. Vip.SpellId)
         if (not hasSpellQuery2) then
-            CharDBExecute("INSERT INTO character_spell (guid, spell, active, disabled) VALUES (" ..
-                guid .. ", " .. Vip.SpellId .. ", 1, 0)")
+            -- specMask 255 = all talent specs
+            CharDBExecute("INSERT INTO character_spell (guid, spell, specMask) VALUES (" ..
+                guid .. ", " .. Vip.SpellId .. ", 255)")
         end
     end
 end
