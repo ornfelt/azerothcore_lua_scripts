@@ -38,6 +38,8 @@ A complete Battle Pass progression system for AzerothCore 3.3.5a with ALE.
    SOURCE sql/battlepass_characters.sql;
    ```
 
+3. Restart the worldserver, then spawn the Battle Pass NPC in game with `.npc add 90100`
+
 ### Client Addon
 
 Copy `BattlePass/` folder to your WoW `Interface/AddOns/` directory or include it in a MPQ patch with the same hierarchy.

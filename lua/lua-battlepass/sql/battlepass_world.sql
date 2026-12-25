@@ -134,3 +134,15 @@ INSERT IGNORE INTO `battlepass_progress_sources` (`source_type`, `source_subtype
 -- Special
 ('LOGIN_DAILY',      0, 100, 1.0, 1, 80, 1, 'First login of the day'),
 ('CUSTOM',           0, 0,   1.0, 1, 80, 1, 'Custom events via admin command');
+
+-- ----------------------------------------------------------------------------
+-- NPC: Battle Pass Keeper (gossip in lua_scripts/battlepass/08_BP_NPC.lua)
+-- Uses the npc_entry from battlepass_config, spawn it in game with .npc add <npc_entry>
+-- ----------------------------------------------------------------------------
+SET @NPC_ENTRY := (SELECT CAST(`config_value` AS UNSIGNED) FROM `battlepass_config` WHERE `config_key` = 'npc_entry');
+
+INSERT IGNORE INTO `creature_template` (`entry`, `name`, `minlevel`, `maxlevel`, `faction`, `npcflag`, `BaseAttackTime`, `RangeAttackTime`, `unit_class`, `unit_flags`, `type`, `flags_extra`, `VerifiedBuild`) VALUES
+(@NPC_ENTRY, 'Battle Pass Keeper', 80, 80, 35, 1, 2000, 2000, 1, 768, 7, 2, 0);
+
+INSERT IGNORE INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+(@NPC_ENTRY, 0, 29481, 1, 1, 0);
